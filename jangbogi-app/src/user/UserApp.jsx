@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   demo, LIVE, SLOTS, KINDS, selectableDays, dayLabel, dayLong, parseYmd, placeById, residentById, myRide, isDemoCombo,
   reminderText, reminderIds, store, speak, say, enableVoice, hasKoreanVoice, send, onMessage, hm,
@@ -8,42 +8,23 @@ import { useMap, emojiIcon } from '../lib/MapView'
 
 const PHONE = '051-000-0000' // 시연용 담당 기관 번호(가상)
 const WD = ['일', '월', '화', '수', '목', '금', '토']
-const KO_NUM = ['오늘', '내일', '모레', '사흘 뒤', '나흘 뒤', '닷새 뒤', '엿새 뒤', '이레 뒤']
+const KO_NUM = ['오늘', '내일', '모레', '사흘 뒤', '나흘 뒤', '닷새 뒤', '엿새 뒤']
 
-// 장소별 사진 (위키미디어 공용, 출처 표기). 사진 없는 곳은 따뜻한 그림 카드
-const PHOTO = { busanjin: 'busanjin', choryang: 'choryang', emart: 'mart_emart', homeplus: 'mart_homeplus' }
-const OTHER_BRANCH = { emart: true, homeplus: true } // 같은 브랜드 다른 지점 사진
+// 장소별 사진 (위키미디어 공용, 출처 표기). 그곳 사진이 공용에 없으면 비슷한 곳 사진을 쓰고 note로 밝힌다
+// pos: 사진을 납작한 카드에 넣을 때 보여 줄 부분 (object-position)
+const PHOTO = {
+  sujeong: { img: 'market_haeundae', note: '다른 시장 사진' }, // 수정시장 공용 사진은 구청 행사 사진뿐
+  choryang: { img: 'choryang', pos: '50% 80%' }, // 아케이드 안쪽이 보이게
+  busanjin: { img: 'busanjin', pos: '50% 10%' }, // 위쪽 간판이 보이게
+  pyeonghwa: { img: 'market_street', note: '다른 시장 사진' },
+  jayu: { img: 'market_bupyeong', note: '다른 시장 사진' },
+  emart: { img: 'mart_emart_sangmu', note: '다른 지점 사진' },
+  lotte: { img: 'mart_lotte', note: '롯데몰 광복점 건물' },
+  homeplus: { img: 'mart_hp_express', note: '다른 지점 사진' },
+  topmart: { img: 'mart_topmart', note: '다른 지점 사진', pos: '50% 10%' }, // 위쪽 간판이 보이게
+}
 const KIND_PHOTO = { market: 'choryang2', mart: 'mart_emart' }
 const Credit = ({ k, note }) => credits[k] ? <a className="credit" href={credits[k].page} target="_blank" rel="noreferrer">사진 {credits[k].artist} · {credits[k].license}{note ? ` · ${note}` : ''}</a> : null
-
-// ---- 틱톡처럼 위아래로 넘기는 전체 화면 피드
-function Feed({ items, start = 0, onIndex, renderBg, renderCaption, voice }) {
-  const ref = useRef(null)
-  const [cur, setCur] = useState(start)
-  useEffect(() => { // 처음 위치로 이동
-    const el = ref.current; if (!el) return
-    el.scrollTo({ top: start * el.clientHeight, behavior: 'instant' })
-  }, [])
-  useEffect(() => {
-    const el = ref.current; if (!el) return
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && e.intersectionRatio > 0.6) setCur(Number(e.target.dataset.i)) }), { root: el, threshold: [0.6] })
-    el.querySelectorAll('.slide').forEach((s) => io.observe(s))
-    return () => io.disconnect()
-  }, [items])
-  useEffect(() => { onIndex && onIndex(cur); if (voice) { const [ids, text] = voice(items[cur]); say(ids, text) } }, [cur])
-  return (
-    <div className="feed" ref={ref}>
-      {items.map((it, i) => (
-        <section className="slide" data-i={i} key={i}>
-          {renderBg(it, i)}
-          <div className="shade" />
-          <div className="caption">{renderCaption(it, i)}</div>
-        </section>
-      ))}
-      {cur < items.length - 1 && <div className="hint">위로 밀면 다음 ▲</div>}
-    </div>
-  )
-}
 
 function BoardMap({ uid }) {
   const r = residentById(uid)
@@ -63,8 +44,6 @@ function BoardMap({ uid }) {
 function Ticket({ booking, fresh }) {
   const r = residentById(LIVE); const p = placeById(booking.place)
   const ride = isDemoCombo(booking) ? myRide(LIVE) : null
-  // 같은 시간·같은 장소로 가는 사람 수 (차마다 목적지가 다를 수 있으므로 내 장소로 가는 차만 센다)
-  const total = isDemoCombo(booking) ? demo.after.filter((c) => (c.place || demo.demo.place) === booking.place).reduce((s, c) => s + c.order.length, 0) : 1
   return (
     <div className="ticket">
       {fresh && <div className="stamp">신청 완료</div>}
@@ -81,8 +60,6 @@ function Ticket({ booking, fresh }) {
             <div><small>같은 차 이웃</small><b>{ride.size - 1}분</b></div>
           </div>
         ) : <p className="t-wait">아직 같은 시간 신청한 이웃이 없어요.<br />차가 정해지면 바로 알려 드릴게요.</p>}
-        <p className="t-warm">🙋 <b>댁에서 편히 기다리세요.</b><br />동행자가 집 앞까지 모시러 갑니다. 차까지 {r.walkM}m, 천천히 걸어 {r.walkMin}분이에요.</p>
-        {ride && <p className="t-small">같은 시간 {p.name} 가시는 분 {total}명 · 돌아올 땐 집 앞까지 모셔다 드려요</p>}
       </div>
     </div>
   )
@@ -101,6 +78,8 @@ export default function UserApp({ onLogout }) {
   const places = demo.places.filter((p) => p.kind === kind)
   const me = residentById(LIVE)
   const first = me.name.slice(1) // "순자"
+  const placeAsk = kind === 'market' ? '어느 시장으로 가실까요?' : '어느 마트로 가실까요?'
+  const placeSay = [places.map((p) => 'p_' + p.id), `${placeAsk} ${places.map((p) => p.name).join(', ')}`] // 고를 곳 이름을 차례로 읽어 줌
 
   const goto = (s) => { setHist((h) => [...h, step]); setStep(s) }
   const back = () => setHist((h) => { const p = h[h.length - 1]; if (p) setStep(p); return h.slice(0, -1) })
@@ -115,7 +94,9 @@ export default function UserApp({ onLogout }) {
   }), [])
   useEffect(() => {
     if (step === 'home') say(['home'], `${first} 어르신, 무엇을 도와드릴까요? 장보기를 누르세요.`)
+    if (step === 'date') say(['d_' + days[di]], `언제 가실까요? ${dayLong(days[di])}, ${KO_NUM[di]}`)
     if (step === 'kind') say(['k_market', 'k_mart'], '어디로 가실까요? 전통시장인가요, 마트인가요?')
+    if (step === 'place') say(...placeSay)
     if (step === 'slot') say(['slotQ'], '오전에 가실까요, 오후에 가실까요?')
   }, [step])
 
@@ -133,7 +114,7 @@ export default function UserApp({ onLogout }) {
 
   function railSay() { // [녹음 조각, 대신 읽을 글]
     if (step === 'date') return [['d_' + days[di]], dayLong(days[di])]
-    if (step === 'place') return [[places[pi] && 'p_' + places[pi].id], places[pi] && places[pi].name]
+    if (step === 'place') return placeSay
     if (step === 'kind') return [['k_market', 'k_mart'], '어디로 가실까요? 전통시장인가요, 마트인가요?']
     if (step === 'slot') return [['slotQ'], '오전에 가실까요, 오후에 가실까요?']
     if (step === 'confirm') return [['dc_' + draft.date, `c_${draft.slot}_${draft.place}`], `${dayLong(draft.date)} ${SLOTS[draft.slot].label}, ${placeById(draft.place).name} 가시는 거 맞지요?`]
@@ -144,15 +125,14 @@ export default function UserApp({ onLogout }) {
     <div className="rail">
       <button onClick={() => say(...railSay())} aria-label="다시 듣기"><span>🔊</span>다시 듣기</button>
       <a href={`tel:${PHONE}`} aria-label="전화"><span>📞</span>전화</a>
-      {step !== 'home' && <button onClick={home} aria-label="처음"><span>🏡</span>처음</button>}
     </div>
   )
 
   return (
     <div className="phone">
-      {si >= 0 && (
+      {(si >= 0 || step === 'home') && ( // 첫 화면은 아직 시작 전이라 4칸 모두 빈 막대만
         <div className="topbar">
-          <button className="chip-back" onClick={back}>‹ 앞으로</button>
+          {si >= 0 && <button className="chip-back" onClick={back}>‹ 앞으로</button>}
           <div className="progress">{STEPS.slice(0, 4).map((s, i) => <i key={s} className={i <= Math.min(si, 3) ? 'on' : ''} />)}</div>
         </div>
       )}
@@ -177,23 +157,50 @@ export default function UserApp({ onLogout }) {
       {step === 'home' && (
         <section className="home">
           <p className="hello">{first} 어르신,<br /><b>무엇을 도와드릴까요?</b></p>
-          <button className="tile-photo" onClick={() => goto('date')}>
-            <img src="/img/market_vendor.jpg" alt="" /><div className="shade" />
-            <div className="tile-cap"><b>장보기</b><small>이웃이랑 같이 시장 가기</small></div>
-          </button>
-          <Credit k="vendor" />
+          <div className="tile-wrap">
+            <button className="tile-photo" onClick={() => goto('date')}>
+              <img src="/img/market_gukje.jpg" alt="" /><div className="shade" />
+              <div className="tile-cap"><b>장보기</b><small>이웃이랑 같이 시장 가기</small></div>
+            </button>
+            <Credit k="gukje" />
+          </div>
+          {booking ? (
+            <button className="my-booking" onClick={() => { goto('ticket'); say(reminderIds(booking), reminderText(booking)) }}>
+              <span className="mb-main">
+                <small>내 예약</small>
+                <b>{dayLong(booking.date)} {SLOTS[booking.slot].label}</b>
+                <span>{placeById(booking.place).name}</span>
+              </span>
+              <span className="mb-stub">보기 ›</span>
+            </button>
+          ) : (
+            <div className="my-booking empty">
+              <span className="mb-main"><small>내 예약</small><b>아직 신청한 장보기가 없어요</b></span>
+            </div>
+          )}
         </section>
       )}
 
-      {step === 'date' && (
-        <Feed items={days} start={di} onIndex={setDi} voice={(d) => [['d_' + d], `${dayLong(d)}, ${KO_NUM[days.indexOf(d)]}`]}
-          renderBg={(d) => { const w = parseYmd(d).getDay(); return <div className={`paper wd${w}`}><div className="cal"><small>{parseYmd(d).getMonth() + 1}월</small><b>{parseYmd(d).getDate()}</b><span>{WD[w]}요일</span></div></div> }}
-          renderCaption={(d, i) => (<>
-            <p className="kicker">언제 가실까요?</p>
-            <h2>{dayLabel(d)}</h2>
-            <p className="sub">{KO_NUM[i]}{d === demo.demo.date ? ' · 이웃 17분이 이날 가세요' : ''}</p>
-            <button className="pill" onClick={() => { setDi(i); goto('kind') }}>이 날로 할게요</button>
-          </>)} />
+      {step === 'date' && ( // 한 줄에 하루씩 7일: 밀지 않고 눌러서 고른 뒤 확인
+        <section className="dates">
+          <p className="kicker dark">언제 가실까요?</p>
+          <h2 className="ask">날짜를 눌러 주세요</h2>
+          <div className="day-list">
+            {days.map((d, i) => {
+              const t = parseYmd(d), w = t.getDay()
+              return (
+                <button key={d} className={`day wd${w}${i === di ? ' on' : ''}`} aria-pressed={i === di}
+                  onClick={() => { setDi(i); say(['d_' + d], `${dayLong(d)}, ${KO_NUM[i]}`) }}>
+                  <span className="day-num"><small>{t.getMonth() + 1}월</small><b>{t.getDate()}</b></span>
+                  <span className="day-wd">{WD[w]}요일</span>
+                  {d === demo.demo.date && <span className="day-nb">🚐 이웃 17</span>}
+                  <span className="day-rel">{KO_NUM[i]}</span>
+                </button>
+              )
+            })}
+          </div>
+          <button className="pill" onClick={() => goto('kind')}>{dayLong(days[di])}로 할게요</button>
+        </section>
       )}
 
       {step === 'kind' && (
@@ -201,7 +208,7 @@ export default function UserApp({ onLogout }) {
           <p className="kicker dark">어디로 가실까요?</p>
           {['market', 'mart'].map((k) => (
             <div className="kind-card" key={k}>
-              <button className="tile-photo" onClick={() => { setKind(k); const list = demo.places.filter((p) => p.kind === k); setPi(Math.max(0, list.findIndex((p) => p.id === demo.demo.place))); goto('place') }}>
+              <button className="tile-photo" onClick={() => { setKind(k); goto('place') }}>
                 <img src={`/img/${KIND_PHOTO[k]}.jpg`} alt="" /><div className="shade" />
                 <div className="tile-cap">
                   <b>{KINDS[k]}</b>
@@ -215,17 +222,27 @@ export default function UserApp({ onLogout }) {
         </section>
       )}
 
-      {step === 'place' && places.length > 0 && (
-        <Feed key={kind} items={places} start={Math.min(pi, places.length - 1)} onIndex={setPi} voice={(p) => [['p_' + p.id], p.name]}
-          renderBg={(p) => PHOTO[p.id]
-            ? <><img className="bg" src={`/img/${PHOTO[p.id]}.jpg`} alt={p.name} /><Credit k={PHOTO[p.id]} note={OTHER_BRANCH[p.id] ? '다른 지점 사진' : ''} /></>
-            : <div className={`paper ${p.kind}`}><div className="place-art">{p.kind === 'market' ? '🏮' : '🛍️'}<b>{p.name.replace('전통시장', '')}</b></div></div>}
-          renderCaption={(p, i) => (<>
-            <p className="kicker">{KINDS[kind]} 고르기</p>
-            <h2>{p.name}</h2>
-            <p className="sub">{p.addr}{p.id === demo.demo.place ? ' · 동네 분들이 제일 많이 가요' : ''}</p>
-            <button className="pill" onClick={() => { setPi(i); goto('slot') }}>여기로 갈게요</button>
-          </>)} />
+      {step === 'place' && ( // 전통시장·마트 카드와 같은 모양, 높이는 2/3. 많으면 아래로 넘겨 봄
+        <section className="places">
+          <p className="kicker dark">{placeAsk}</p>
+          {places.map((p, i) => {
+            const ph = PHOTO[p.id] || {}
+            return (
+              <div className="place-card" key={p.id}>
+                <button className="tile-photo" onClick={() => { setPi(i); goto('slot') }}>
+                  {ph.img && <img src={`/img/${ph.img}.jpg`} alt="" style={{ objectPosition: ph.pos }} />}<div className="shade" />
+                  <div className="tile-cap">
+                    <b>{p.name}</b>
+                    <small>{p.addr}</small>
+                    {p.id === demo.demo.place && <small className="pick">동네 분들이 제일 많이 가요</small>}
+                    <span className="go">여기로 갈래요 ›</span>
+                  </div>
+                </button>
+                {ph.img && <Credit k={ph.img} note={ph.note} />}
+              </div>
+            )
+          })}
+        </section>
       )}
 
       {step === 'slot' && (
