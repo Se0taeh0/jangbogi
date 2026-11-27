@@ -10,6 +10,10 @@ const PHONE = '051-000-0000' // 시연용 담당 기관 번호(가상)
 const WD = ['일', '월', '화', '수', '목', '금', '토']
 const KO_NUM = ['내일', '모레', '사흘 뒤', '나흘 뒤', '닷새 뒤', '엿새 뒤', '이레 뒤'] // selectableDays()와 같은 순서(내일부터)
 
+// 날짜 목록에 보이는 '그날 신청한 이웃 수'. 시연 날짜는 실제 시연 자료(17명), 다른 날은 요일마다 1~6 사이에서 무작위로 뽑아 둔 가상 숫자
+const NB_BY_WD = [1, 2, 1, 6, 1, 3, 4] // 일~토
+const neighborsOn = (d) => (d === demo.demo.date ? 17 : NB_BY_WD[parseYmd(d).getDay()])
+
 // 장소별 사진 (위키미디어 공용, 출처 표기). 그곳 사진이 공용에 없으면 비슷한 곳 사진을 쓰고 note로 밝힌다
 // pos: 사진을 납작한 카드에 넣을 때 보여 줄 부분 (object-position)
 const PHOTO = {
@@ -237,7 +241,7 @@ export default function UserApp({ onLogout }) {
                   onClick={() => { setDi(i); say(['d_' + d], `${dayLong(d)}, ${KO_NUM[i]}`) }}>
                   <span className="day-num"><small>{t.getMonth() + 1}월</small><b>{t.getDate()}</b></span>
                   <span className="day-wd">{WD[w]}요일</span>
-                  {d === demo.demo.date && <span className="day-nb">🚐 이웃 17</span>}
+                  <span className="day-nb">🚐 이웃 {neighborsOn(d)}</span>
                   <span className="day-rel">{KO_NUM[i]}</span>
                 </button>
               )
