@@ -1,0 +1,105 @@
+import demo from '../data/demo.json'
+
+export { demo }
+
+// ---- 날짜: 반드시 로컬(한국) 기준. toISOString()은 UTC라 오전 9시 전에 하루 밀린다.
+export const DEMO_MODE = true
+export function today() {
+  if (DEMO_MODE) { const [y, m, d] = demo.demo.today.split('-').map(Number); return new Date(y, m - 1, d) }
+  const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate())
+}
+export const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+export const parseYmd = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d) }
+const WD = ['일', '월', '화', '수', '목', '금', '토']
+export const dayLabel = (s) => { const d = parseYmd(s); return `${d.getMonth() + 1}월 ${d.getDate()}일(${WD[d.getDay()]})` }
+export const dayLong = (s) => { const d = parseYmd(s); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일` }
+export function selectableDays() { // 오늘 ~ 7일 뒤
+  const t = today(); return Array.from({ length: 8 }, (_, i) => ymd(new Date(t.getFullYear(), t.getMonth(), t.getDate() + i)))
+}
+export const hm = (min) => { const h = Math.floor(min / 60), m = Math.round(min % 60); return `${h}시${m ? ' ' + m + '분' : ''}` }
+export const hhmm = (min) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(Math.round(min % 60)).padStart(2, '0')}`
+
+export const SLOTS = { am: { label: '오전', range: '9시 ~ 13시' }, pm: { label: '오후', range: '13시 ~ 17시' } }
+export const KINDS = { market: '전통시장', mart: '마트' }
+export const placeById = (id) => demo.places.find((p) => p.id === id)
+export const residentById = (id) => demo.residents.find((r) => r.id === id)
+export const LIVE = demo.demo.liveUser
+export const CAR_COLORS = ['#e8590c', '#1971c2', '#2f9e44', '#9c36b5', '#c2255c']
+
+// 시연 조합인지 (하드코딩 결과가 있는 조합)
+export const isDemoCombo = (b) => b && b.date === demo.demo.date && b.slot === demo.demo.slot && b.place === demo.demo.place
+
+// 사용자의 배차 정보(시연 조합일 때만)
+export function myRide(uid = LIVE) {
+  const cars = demo.after
+  for (let i = 0; i < cars.length; i++) {
+    const k = cars[i].order.indexOf(uid)
+    if (k >= 0) return { car: i + 1, color: CAR_COLORS[i], pickup: cars[i].pickups[k], gather: cars[i].gather, size: cars[i].order.length, plan: cars[i] }
+  }
+  return null
+}
+
+export function reminderText(b, uid = LIVE) {
+  const ride = myRide(uid); const r = residentById(uid); const p = placeById(b.place)
+  if (!ride) return `${dayLabel(b.date)} ${SLOTS[b.slot].label}, ${p.name} 가는 날이에요. 배차가 정해지면 다시 알려 드릴게요.`
+  return `${dayLabel(b.date)} ${SLOTS[b.slot].label}, ${p.name} 가는 날이에요. ${hm(ride.pickup.carArrive)}쯤 동행자가 집 앞으로 모시러 갑니다. 차는 ${r.boardRoad} 길가에 서요(${ride.car}호차).`
+}
+
+// ---- 저장 (기기별 localStorage)
+const K = 'hs4.'
+export const store = {
+  get: (k, d = null) => { try { const v = localStorage.getItem(K + k); return v == null ? d : JSON.parse(v) } catch { return d } },
+  set: (k, v) => localStorage.setItem(K + k, JSON.stringify(v)),
+  del: (k) => localStorage.removeItem(K + k),
+}
+
+// ---- 음성 (Web Speech API). 크롬은 첫 터치 전 재생을 막으므로 "시작" 버튼 이후에만 호출
+let voiceOn = false
+export function enableVoice() { voiceOn = true; speak('') }
+export function speak(text) {
+  if (!voiceOn || !('speechSynthesis' in window)) return
+  try {
+    window.speechSynthesis.cancel()
+    if (!text) return
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'ko-KR'; u.rate = 0.9
+    const ko = window.speechSynthesis.getVoices().find((v) => v.lang && v.lang.startsWith('ko'))
+    if (ko) u.voice = ko
+    window.speechSynthesis.speak(u)
+  } catch { /* 음성 실패는 무시 */ }
+}
+export const hasKoreanVoice = () => ('speechSynthesis' in window) && window.speechSynthesis.getVoices().some((v) => v.lang && v.lang.startsWith('ko'))
+
+// ---- 기기 간 연동: 웹 푸시(Vercel 함수) + 같은 브라우저 탭끼리는 BroadcastChannel(개발·백업용)
+const bc = 'BroadcastChannel' in window ? new BroadcastChannel('hs4') : null
+const listeners = new Set()
+export function onMessage(fn) { listeners.add(fn); return () => listeners.delete(fn) }
+const emit = (data) => listeners.forEach((fn) => fn(data))
+if (bc) bc.onmessage = (e) => emit(e.data)
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', (e) => {
+    if (e.data && e.data.kind === 'push') emit(e.data.data)
+    if (e.data && e.data.kind === 'open') emit({ ...(e.data.data || {}), opened: true })
+  })
+}
+
+export async function send(to, payload) {
+  const msg = { ...payload, to, sentAt: Date.now() }
+  if (bc) bc.postMessage(msg)
+  const secret = import.meta.env.VITE_PUSH_SECRET
+  if (!secret) return { ok: false, reason: 'no-secret(local only)' }
+  try {
+    const r = await fetch('/api/notify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ to, payload: msg, secret }) })
+    return await r.json()
+  } catch (e) { return { ok: false, reason: String(e) } }
+}
+
+// ---- 푸시 구독 (시연 전에 한 번: 구독 JSON을 Vercel 환경 변수 SUB_ADMIN / SUB_USER에 넣고 재배포)
+const b64 = (s) => { const p = '='.repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map((c) => c.charCodeAt(0))) }
+export async function subscribePush() {
+  const key = import.meta.env.VITE_VAPID_PUBLIC
+  if (!key) throw new Error('VITE_VAPID_PUBLIC 환경 변수가 없어요')
+  if (Notification.permission !== 'granted') { const p = await Notification.requestPermission(); if (p !== 'granted') throw new Error('알림이 허용되지 않았어요') }
+  const reg = await navigator.serviceWorker.ready
+  const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) }))
+  return JSON.stringify(sub)
+}
