@@ -139,7 +139,7 @@ export default function UserApp({ onLogout }) {
     if (step === 'kind') say(['k_market', 'k_mart'], '어디로 가실까요? 전통시장인가요, 마트인가요?')
     if (step === 'place') say(...placeSay)
     if (step === 'slot') say(['slotQ'], '오전에 가실까요, 오후에 가실까요?')
-    if (step === 'thanks') say([], thanksText) // 녹음이 없어 브라우저 음성으로 읽음(소리를 켠 뒤에만)
+    if (step === 'thanks') say(['thanks'], thanksText) // TaemongTS 녹음(public/voice/thanks.mp3), 소리를 켠 뒤에만
   }, [step])
 
   const draft = { date: days[di], place: places[pi] && places[pi].id, slot }
@@ -161,7 +161,7 @@ export default function UserApp({ onLogout }) {
     if (step === 'slot') return [['slotQ'], '오전에 가실까요, 오후에 가실까요?']
     if (step === 'confirm') return [['dc_' + draft.date, `c_${draft.slot}_${draft.place}`], `${dayLong(draft.date)} ${SLOTS[draft.slot].label}, ${placeById(draft.place).name} 가시는 거 맞지요?`]
     if ((step === 'done' || step === 'ticket') && booking) return [reminderIds(booking), reminderText(booking)]
-    if (step === 'thanks') return [[], thanksText]
+    if (step === 'thanks') return [['thanks'], thanksText]
     return [['home'], `${first} 어르신, 무엇을 도와드릴까요?`]
   }
   const rail = (
