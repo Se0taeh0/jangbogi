@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   demo, LIVE, SLOTS, KINDS, selectableDays, dayLabel, dayLong, parseYmd, placeById, residentById, myRide, isDemoCombo,
-  reminderText, reminderIds, store, speak, say, enableVoice, hasKoreanVoice, send, onMessage, hm, THANKS, isThanks,
+  reminderText, reminderIds, store, speak, say, enableVoice, hasKoreanVoice, send, onMessage, hm, THANKS, isThanks, takePendingThanks,
 } from '../lib/core'
 import credits from '../data/credits.json'
 import { useMap, emojiIcon } from '../lib/MapView'
@@ -103,6 +103,20 @@ export default function UserApp({ onLogout }) {
     q.delete('view'); const rest = q.toString()
     try { history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '')) } catch { /* 무시 */ }
   }, [])
+  // 폰이 잠겨 있거나 앱이 뒤에 있어 메시지를 못 받은 경우: 화면이 다시 보일 때 서비스 워커가 남긴 표시를 읽어 처리
+  useEffect(() => {
+    const check = () => {
+      if (document.visibilityState !== 'visible') return
+      takePendingThanks().then((f) => {
+        if (!f) return
+        clearBooking()
+        if (f.opened) openThanks(); else setNotice({ type: 'thanks', text: THANKS.body })
+      })
+    }
+    check()
+    document.addEventListener('visibilitychange', check); window.addEventListener('focus', check); window.addEventListener('pageshow', check)
+    return () => { document.removeEventListener('visibilitychange', check); window.removeEventListener('focus', check); window.removeEventListener('pageshow', check) }
+  }, [])
   const closeThanks = () => { setNotice((n) => (n && n.type === 'thanks' ? null : n)); home() } // 편지를 보는 동안 또 온 감사 배너는 같이 닫음
   const thanksText = `${first} 어르신, 오늘도 이용해 주셔서 감사합니다. 다음에도 이웃분들과 함께 모시러 가겠습니다. 늘 건강하세요. 동행자 드림.`
 
@@ -110,6 +124,7 @@ export default function UserApp({ onLogout }) {
     if (m.to !== 'user' && !m.opened) return
     if (isThanks(m)) { // 감사 알림: 예약을 지우고, 알림을 눌러 들어왔으면 바로 편지, 화면을 보고 있었으면 배너(누르면 편지)
       clearBooking()
+      takePendingThanks() // 여기서 처리했으니 서비스 워커가 남긴 표시는 지움 (나중에 편지가 또 열리지 않게)
       if (m.opened) openThanks(); else setNotice({ type: 'thanks', text: m.body || THANKS.body })
       return
     }
