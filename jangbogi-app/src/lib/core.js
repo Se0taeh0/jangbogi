@@ -14,8 +14,8 @@ export const parseYmd = (s) => { const [y, m, d] = s.split('-').map(Number); ret
 const WD = ['일', '월', '화', '수', '목', '금', '토']
 export const dayLabel = (s) => { const d = parseYmd(s); return `${d.getMonth() + 1}월 ${d.getDate()}일(${WD[d.getDay()]})` }
 export const dayLong = (s) => { const d = parseYmd(s); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일` }
-export function selectableDays() { // 오늘 ~ 6일 뒤 (한 주, 요일이 한 번씩)
-  const t = today(); return Array.from({ length: 7 }, (_, i) => ymd(new Date(t.getFullYear(), t.getMonth(), t.getDate() + i)))
+export function selectableDays() { // 내일 ~ 7일 뒤 (한 주, 요일이 한 번씩). 오늘은 고를 수 없다
+  const t = today(); return Array.from({ length: 7 }, (_, i) => ymd(new Date(t.getFullYear(), t.getMonth(), t.getDate() + i + 1)))
 }
 // 분을 먼저 반올림해야 10:59.6 이 "10:60" 이 아니라 "11:00" 이 된다
 export const hm = (min) => { const t = Math.round(min), h = Math.floor(t / 60), m = t % 60; return `${h}시${m ? ' ' + m + '분' : ''}` }
