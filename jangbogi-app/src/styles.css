@@ -46,14 +46,17 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .rail { position: absolute; z-index: 15; right: 10px; bottom: 210px; display: flex; flex-direction: column; gap: 14px; }
 .rail button, .rail a { display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: 0; color: #fff; font-size: 13px; text-decoration: none; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
 .rail span { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; background: rgba(255,250,240,.22); border: 2px solid rgba(255,255,255,.7); backdrop-filter: blur(6px); }
-.phone:has(.home, .slots, .confirm, .done) .rail { bottom: auto; top: 14px; flex-direction: row; gap: 8px; }
-.phone:has(.home, .slots, .confirm, .done) .rail button, .phone:has(.home, .slots, .confirm, .done) .rail a { color: var(--ink); text-shadow: none; font-size: 0; }
-.phone:has(.home, .slots, .confirm, .done) .rail span { width: 44px; height: 44px; font-size: 21px; background: #fff; border: 2px solid var(--line); }
+.phone:has(.home, .kinds, .slots, .confirm, .done) .rail { bottom: auto; top: 14px; flex-direction: row; gap: 8px; }
+.phone:has(.home, .kinds, .slots, .confirm, .done) .rail button, .phone:has(.home, .kinds, .slots, .confirm, .done) .rail a { color: var(--ink); text-shadow: none; font-size: 0; }
+.phone:has(.home, .kinds, .slots, .confirm, .done) .rail span { width: 44px; height: 44px; font-size: 21px; background: #fff; border: 2px solid var(--line); }
+/* 첫 화면은 위쪽 버튼이 두 개(다시 듣기·전화)뿐이라 글자를 같이 보여 준다 */
+.phone:has(.home) .rail button, .phone:has(.home) .rail a { flex-direction: row; gap: 2px; font-size: 16px; font-weight: 700; background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 2px 14px 2px 2px; }
+.phone:has(.home) .rail span { width: 36px; height: 36px; font-size: 19px; border: 0; background: none; }
 
 /* 밝은 화면(한지 배경)에서는 진행 막대·뒤로 버튼을 갈색으로 */
-.phone:has(.slots, .confirm, .done) .progress i { background: var(--line); box-shadow: none; }
-.phone:has(.slots, .confirm, .done) .progress i.on { background: var(--gam); }
-.phone:has(.slots, .confirm, .done) .chip-back { background: #fff; color: var(--ink); border: 2px solid var(--line); }
+.phone:has(.kinds, .slots, .confirm, .done) .progress i { background: var(--line); box-shadow: none; }
+.phone:has(.kinds, .slots, .confirm, .done) .progress i.on { background: var(--gam); }
+.phone:has(.kinds, .slots, .confirm, .done) .chip-back { background: #fff; color: var(--ink); border: 2px solid var(--line); }
 .confirm { display: flex; flex-direction: column; justify-content: center; }
 
 /* 피드 */
@@ -96,16 +99,24 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .cover .ghost { display: block; margin: 6px auto 0; }
 
 /* 첫 화면 */
-.home { height: 100%; overflow-y: auto; padding: 74px 16px 24px; }
+.home { height: 100%; overflow-y: auto; padding: 74px 16px 24px; display: flex; flex-direction: column; }
 .hello { font-family: var(--head); font-size: 30px; line-height: 1.3; margin: 0 0 16px; }
 .hello b { color: var(--gam-d); }
-.tile-photo { position: relative; display: block; width: 100%; height: 46vh; min-height: 300px; border: 0; padding: 0; border-radius: 28px; overflow: hidden; box-shadow: 0 10px 24px rgba(59,42,32,.22); text-align: left; color: #fff; }
+/* 장보기 사진 칸이 남는 높이를 채움 */
+.tile-photo { position: relative; display: block; width: 100%; flex: 1 1 auto; min-height: 300px; border: 0; padding: 0; border-radius: 28px; overflow: hidden; box-shadow: 0 10px 24px rgba(59,42,32,.22); text-align: left; color: #fff; }
 .tile-cap { position: absolute; left: 20px; right: 20px; bottom: 20px; display: flex; flex-direction: column; }
-.tile-cap .big-emoji { font-size: 44px; } .tile-cap b { font-family: var(--head); font-size: 42px; } .tile-cap small { font-size: 18px; opacity: .92; }
-.tile-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-.tile-soft { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 16px; min-height: 120px; border-radius: 22px; border: 2px dashed var(--line); background: #fffaf1; text-align: left; }
-.tile-soft span { font-size: 30px; } .tile-soft b { font-size: 21px; } .tile-soft small { font-size: 14px; color: var(--muted); }
-.tile-soft:disabled { opacity: .7; }
+.tile-cap b { font-family: var(--head); font-size: 42px; } .tile-cap small { font-size: 18px; }
+.tile-cap { text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.tile-photo .shade { background: linear-gradient(180deg, rgba(46,30,20,0) 35%, rgba(46,30,20,.55) 65%, rgba(40,26,18,.92) 100%); }
+
+/* 전통시장·마트: 스크롤 대신 눌러서 고르는 사진 카드 두 장 */
+.kinds { height: 100%; overflow-y: auto; padding: 74px 16px 24px; display: flex; flex-direction: column; gap: 14px; }
+.kind-card { position: relative; flex: 1 1 0; min-height: 200px; display: flex; }
+.kind-card .tile-photo { min-height: 0; transition: transform .08s; }
+.kind-card .tile-photo:active { transform: translateY(3px); }
+.kind-card .tile-cap b { font-size: 40px; line-height: 1.15; }
+.kind-card .go { align-self: flex-start; margin-top: 10px; background: var(--gam); color: #fff; font-size: 19px; font-weight: 700; padding: 8px 18px; border-radius: 999px; box-shadow: 0 4px 0 var(--gam-d); text-shadow: none; }
+.kind-card .credit { top: 10px; right: 10px; }
 
 /* 시간대 */
 .slots, .confirm, .done { height: 100%; overflow-y: auto; padding: 74px 16px 24px; }
@@ -152,6 +163,11 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .ei { border: 3px solid; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
 .ei-l { position: absolute; right: -8px; top: -8px; color: #fff; font-size: 12px; min-width: 18px; height: 18px; border-radius: 9px; display: flex; align-items: center; justify-content: center; padding: 0 4px; font-style: normal; }
 .map { width: 100%; height: 100%; min-height: 300px; }
+/* 지도 안의 층(z-index)이 지도 밖 알림·도장을 덮지 않게 지도 영역 안에 가둔다 */
+.map, .ticket-map { isolation: isolate; }
+/* 카카오맵 위 이모지 아이콘·말풍선 (Leaflet 말풍선과 같은 모양) */
+.kmap-tip { background: #fff; color: #222; border-radius: 4px; padding: 5px 8px; font-size: 12px; line-height: 1.4; white-space: nowrap; box-shadow: 0 1px 3px rgba(0,0,0,.4); pointer-events: none; }
+.kmap-tip.tip { font-size: 14px; }
 
 /* ================= 관리자(노트북) ================= */
 .admin { height: 100%; display: flex; flex-direction: column; font-size: 15px; }
