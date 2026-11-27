@@ -1,0 +1,84 @@
+{
+  "_note": "예시(가짜) 자료입니다. ../data/facilities.json 이 없을 때만 쓰입니다. 이름·좌표·수치는 모두 실제가 아닙니다.",
+  "facilities": [
+    {
+      "id": "sample-1",
+      "name": "[예시] 가나다길 경사형 엘리베이터",
+      "type": "경사형 엘리베이터",
+      "gu": "동구",
+      "dong": "예시1동",
+      "address": null,
+      "lat": 35.1255,
+      "lng": 129.0352,
+      "coord_source": "예시 좌표(실제 위치 아님)",
+      "coord_confidence": "approx",
+      "lower_name": "[예시] 아래 승강장",
+      "upper_name": "[예시] 위 승강장",
+      "stairs_count": 168,
+      "hours": "[예시] 07:00~21:00",
+      "operator": "[예시] 구청",
+      "opened": null,
+      "known_issues": [
+        {"text": "[예시] 고장이 잦다는 가상의 기사", "source": "[예시] 가상 신문", "url": null, "date": "2026-01-01"}
+      ],
+      "reported_status": null,
+      "bus_stops": [
+        {"name": "[예시] 가나다길 입구", "lat": 35.1249, "lng": 129.0346, "dist_m": 90}
+      ],
+      "sources": []
+    },
+    {
+      "id": "sample-2",
+      "name": "[예시] 라마바 모노레일",
+      "type": "모노레일",
+      "gu": "동구",
+      "dong": "예시2동",
+      "address": null,
+      "lat": 35.1291,
+      "lng": 129.0379,
+      "coord_source": "예시 좌표(실제 위치 아님)",
+      "coord_confidence": "approx",
+      "lower_name": null,
+      "upper_name": null,
+      "stairs_count": 192,
+      "hours": null,
+      "operator": null,
+      "opened": null,
+      "known_issues": [],
+      "reported_status": {
+        "status": "stopped",
+        "note": "[예시] 부품 교체로 운행 중지",
+        "source": "[예시] 가상의 구청 공지",
+        "url": null,
+        "date": "2026-01-01"
+      },
+      "bus_stops": [
+        {"name": "[예시] 라마바 종점", "lat": 35.1287, "lng": 129.0371, "dist_m": 120},
+        {"name": "[예시] 산복도로 중간", "lat": 35.1298, "lng": 129.0388, "dist_m": 210}
+      ],
+      "sources": []
+    },
+    {
+      "id": "sample-3",
+      "name": "[예시] 사아자 수직 엘리베이터",
+      "type": "수직 엘리베이터",
+      "gu": "서구",
+      "dong": "예시3동",
+      "address": null,
+      "lat": 35.1218,
+      "lng": 129.0301,
+      "coord_source": "예시 좌표(실제 위치 아님)",
+      "coord_confidence": "exact",
+      "lower_name": null,
+      "upper_name": null,
+      "stairs_count": null,
+      "hours": null,
+      "operator": null,
+      "opened": null,
+      "known_issues": [],
+      "reported_status": null,
+      "bus_stops": [],
+      "sources": []
+    }
+  ]
+}

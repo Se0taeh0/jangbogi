@@ -1,0 +1,655 @@
+{
+  "generated_at": "2026-11-27T12:50:42+09:00",
+  "facilities": [
+    {
+      "id": "yeongju-monorail",
+      "name": "영주동 오름길 모노레일",
+      "type": "모노레일",
+      "gu": "중구",
+      "dong": "영주동",
+      "address": "부산광역시 중구 영주로 17 (중구청 관광명소 안내 기준)",
+      "lat": 35.1091773,
+      "lng": 129.0315832,
+      "coord_source": "OpenStreetMap way 350151886 (name=영주동 오름길모노레일, railway=monorail)의 중심점, Overpass API 조회",
+      "coord_confidence": "exact",
+      "lower_name": null,
+      "upper_name": null,
+      "stairs_count": null,
+      "hours": "07:00~20:00 (중구청 안내 기준. OSM에는 06:00-22:00으로 달리 적혀 있음)",
+      "operator": "부산광역시 중구(재생건축과)",
+      "opened": "2014-06",
+      "known_issues": [
+        {
+          "text": "2018년 한 해 동안 9번 작동이 멈췄다고 중구청이 밝혔다.",
+          "source": "부산일보",
+          "url": "https://www.busan.com/view/busan/view.php?code=2019040321385564818",
+          "date": "2019-04-03"
+        },
+        {
+          "text": "2026년 1월 10일부터 인버터·회생유닛 교체를 위해 운행 재개 시까지 운행을 중지한다고 공지됐다.",
+          "source": "부산 중구청 알림사항",
+          "url": "https://www.bsjunggu.go.kr/board/view.junggu?boardId=BBS_0000001&menuCd=DOM_000000112004003000&paging=ok&startPage=11&dataSid=251751",
+          "date": "2026-01-12"
+        }
+      ],
+      "reported_status": null,
+      "bus_stops": [
+        {
+          "name": "Busan Digital High School",
+          "lat": 35.1095063,
+          "lng": 129.0319509,
+          "dist_m": 50
+        },
+        {
+          "name": "Busan Digital High School",
+          "lat": 35.1081042,
+          "lng": 129.031158,
+          "dist_m": 125
+        },
+        {
+          "name": "Geobuk Mansion",
+          "lat": 35.1096361,
+          "lng": 129.0338602,
+          "dist_m": 213
+        },
+        {
+          "name": "Geobuk Mansion",
+          "lat": 35.1098514,
+          "lng": 129.0338546,
+          "dist_m": 220
+        }
+      ],
+      "sources": [
+        {
+          "title": "연합뉴스 '부산 명물 산복도로 모노레일…잦은 고장에도 안전관리 허술'",
+          "url": "https://www.yna.co.kr/view/AKR20181207051500051",
+          "date": "2018-12-07"
+        },
+        {
+          "title": "부산일보 '‘툭하면 고장’ 산복도로 모노레일·경사형 엘리베이터 ‘불안하네’'",
+          "url": "https://www.busan.com/view/busan/view.php?code=2019040321385564818",
+          "date": "2019-04-03"
+        },
+        {
+          "title": "부산 중구청 '영주동 오름길 모노레일' 관광명소 안내(이용시간 07:00~20:00)",
+          "url": "https://www.bsjunggu.go.kr/board/view.junggu?boardId=LIFE&menuCd=DOM_000000201001000000&nowPage=3&dataSid=56009",
+          "date": null
+        },
+        {
+          "title": "부산 중구청 알림 '영주동 오름길 모노레일 운행시간 조정 알림'",
+          "url": "https://www.bsjunggu.go.kr/board/view.do?boardId=BBS_0000001&menuCd=DOM_000000103001001000&paging=ok&startPage=238&dataSid=187725",
+          "date": "2015-10-21"
+        },
+        {
+          "title": "부산 중구청 알림 '영주동 오름길 모노레일 고장으로 인한 운행중지 알림'",
+          "url": "https://www.bsjunggu.go.kr/board/view.junggu?boardId=BBS_0000001&menuCd=DOM_000000112004003000&paging=ok&startPage=11&dataSid=251751",
+          "date": "2026-01-12"
+        },
+        {
+          "title": "부산 중구청 알림 '영주동 오름길 모노레일 운행중지 알림(11월 17일)' (정기점검)",
+          "url": "https://www.bsjunggu.go.kr/board/view.junggu?boardId=BBS_0000001&menuCd=DOM_000000103001001000&dataSid=261491",
+          "date": "2026-11-17"
+        }
+      ]
+    },
+    {
+      "id": "yeongju-inclined",
+      "name": "영주동 고지대 경사형 엘리베이터(경사형 승강기)",
+      "type": "경사형 엘리베이터",
+      "gu": "중구",
+      "dong": "영주동",
+      "address": "영주동 295번지 일원, 금호아파트와 동아아파트 사이 계단 (영주길–망양길 연결)",
+      "lat": 35.112156,
+      "lng": 129.030436,
+      "coord_source": "국토교통부_전국 버스정류장 위치정보_20261109 (data.go.kr/data/15067528, 파일데이터)의 '금호아파트'(35.11111014,129.03058356)·'동아아파트'(35.11320109,129.03028831) 정류장 두 점의 중간점. 시설이 두 아파트 사이에 있다는 보도에 근거한 근사 위치",
+      "coord_confidence": "approx",
+      "lower_name": "영주길 쪽",
+      "upper_name": "망양길 쪽",
+      "stairs_count": null,
+      "hours": null,
+      "operator": "부산광역시 중구",
+      "opened": "2023-03",
+      "known_issues": [
+        {
+          "text": "2023년 3월 준공 이후 2026년 11월 23일까지 78차례 운행을 멈췄다(2023년 21회, 2024년 23회, 2025년 18회, 2026년 16회).",
+          "source": "국제신문",
+          "url": "http://kookje.co.kr/mobile/view.asp?gbn=v&code=0300&key=20261125.22001007826",
+          "date": "2026-11-24"
+        },
+        {
+          "text": "2026년에만 갇힘 사고가 5건(조정 불량 4건·부품 이상 1건) 발생했다.",
+          "source": "국제신문",
+          "url": "http://kookje.co.kr/mobile/view.asp?gbn=v&code=0300&key=20261125.22001007826",
+          "date": "2026-11-24"
+        },
+        {
+          "text": "부품을 교체할 때마다 짧게는 3일, 길게는 일주일씩 이용하지 못했다는 주민 증언이 보도됐다.",
+          "source": "국제신문",
+          "url": "http://kookje.co.kr/mobile/view.asp?gbn=v&code=0300&key=20261125.22001007826",
+          "date": "2026-11-24"
+        },
+        {
+          "text": "구의회 5분 자유발언에서는 2026년 7월까지 고장이 총 77건이라고 집계했다(보도 수치와 집계 기준이 다름).",
+          "source": "부산 중구 구정소식(의정)",
+          "url": "https://www.bsjunggu.go.kr/board/view.junggu?boardId=BBS_0000096&menuCd=DOM_000001503000000000&startPage=1&dataSid=260439&categoryCode1=600",
+          "date": null
+        }
+      ],
+      "reported_status": {
+        "status": "maintenance",
+        "note": "가이드 롤러·케이블 가이드 등 주요 부품 교체와 가이드 레일 정비 중이며, 시운전을 포함해 2026-11-27까지 작업을 마칠 계획이라고 구가 밝힘. 재개 여부는 확인하지 못함.",
+        "source": "국제신문",
+        "url": "http://kookje.co.kr/mobile/view.asp?gbn=v&code=0300&key=20261125.22001007826",
+        "date": "2026-11-24"
+      },
+      "bus_stops": [
+        {
+          "name": "Jungang Park-Minju Park",
+          "lat": 35.1126006,
+          "lng": 129.0285675,
+          "dist_m": 177
+        }
+      ],
+      "sources": [
+        {
+          "title": "국제신문 '산복도로 ‘필수’됐는데…승강기 잦은 고장 골치'",
+          "url": "http://kookje.co.kr/mobile/view.asp?gbn=v&code=0300&key=20261125.22001007826",
+          "date": "2026-11-24"
+        },
+        {
+          "title": "국제신문 사설 '원도심 승강시설 안전 비상, 전수점검·통합관리 시급'",
+          "url": "https://www.kookje.co.kr/news2011/asp/newsbody.asp?code=1700&key=20261126.22019008067",
+          "date": "2026-11-26"
+        },
+        {
+          "title": "부산 중구 구정소식 600호 의정 '5분 자유발언 - 보행편의시설의 안전한 운영을 위하여'",
+          "url": "https://www.bsjunggu.go.kr/board/view.junggu?boardId=BBS_0000096&menuCd=DOM_000001503000000000&startPage=1&dataSid=260439&categoryCode1=600",
+          "date": null
+        },
+        {
+          "title": "부산일보 '‘산복도로 주민의 발’ 승강기 곳곳 설치' (2023-03-28 준공, 계단 높이 약 27m)",
+          "url": "https://www.busan.com/view/busan/view.php?code=2023040418221138055",
+          "date": "2023-04-04"
+        },
+        {
+          "title": "부산일보 '부산 중구, 영주동 경사형엘리베이터 제작 설치 사업 진행 박차' (영주동 295번지 일원)",
+          "url": "https://www.busan.com/view/busan/view.php?code=2022050617095597076",
+          "date": "2022-05-06"
+        }
+      ]
+    },
+    {
+      "id": "yeongju-urbancore",
+      "name": "영주 오름길 엘리베이터(어반코어, 수직형 2기+경사형 1기)",
+      "type": "경사형 엘리베이터",
+      "gu": "중구",
+      "dong": "영주동",
+      "address": "영주동 산 1-1번지 일원 (영주 배수지 입구~영주아파트 위 도로, 약 100m 구간)",
+      "lat": 35.1139089,
+      "lng": 129.0347046,
+      "coord_source": "OpenStreetMap way 165572523 (highway=residential, name=배수지길)의 중심점, Overpass API 조회. '영주 배수지 입구'라는 위치 설명에 근거한 근사 위치",
+      "coord_confidence": "approx",
+      "lower_name": "영주 배수지 입구",
+      "upper_name": "영주아파트 위 도로",
+      "stairs_count": null,
+      "hours": null,
+      "operator": "부산광역시 중구",
+      "opened": "2024-06",
+      "known_issues": [],
+      "reported_status": null,
+      "bus_stops": [],
+      "sources": [
+        {
+          "title": "연합뉴스(보도자료) '부산 중구, 영주 오름길 엘리베이터 조성사업 준공식 성료'",
+          "url": "https://www.yna.co.kr/view/RPR20240604006200353",
+          "date": "2024-06-04"
+        },
+        {
+          "title": "부산 중구 구정소식 '영주 오름길 엘리베이터 이용하세요!'",
+          "url": "https://www.bsjunggu.go.kr/board/view.junggu?boardId=BBS_0000105&menuCd=DOM_000000802001000000&paging=ok&startPage=1&categoryCode2=01&dataSid=236080",
+          "date": null
+        },
+        {
+          "title": "부산 중구 구정소식 600호 의정 '5분 자유발언 - 보행편의시설의 안전한 운영을 위하여'",
+          "url": "https://www.bsjunggu.go.kr/board/view.junggu?boardId=BBS_0000096&menuCd=DOM_000001503000000000&startPage=1&dataSid=260439&categoryCode1=600",
+          "date": null
+        }
+      ]
+    },
+    {
+      "id": "choryang-168",
+      "name": "초량168계단 하늘길 (경사형 엘리베이터)",
+      "type": "경사형 엘리베이터",
+      "gu": "동구",
+      "dong": "초량동",
+      "address": "초량168계단 옆 약 60m 구간 (초량이바구길)",
+      "lat": 35.1171912,
+      "lng": 129.0351723,
+      "coord_source": "OpenStreetMap way 1052611891 (highway=elevator, start_date=2025-03-11, 168계단 way 895269261과 나란함)의 중심점, Overpass API 조회",
+      "coord_confidence": "exact",
+      "lower_name": "168계단 문화전시공간",
+      "upper_name": "명란브랜드연구소 (중간 정류장: 김민부 전망대)",
+      "stairs_count": 168,
+      "hours": null,
+      "operator": "부산광역시 동구",
+      "opened": "2025-03",
+      "known_issues": [
+        {
+          "text": "이 자리에 있던 168계단 모노레일(2016년 개통)은 잦은 고장으로 2023년부터 운행을 중단했고, 철거 뒤 경사형 엘리베이터로 교체됐다.",
+          "source": "국제신문",
+          "url": "https://www.kookje.co.kr/mobile/view.asp?gbn=v&code=0300&key=20250227.22008007728",
+          "date": "2025-02-27"
+        },
+        {
+          "text": "옛 모노레일은 2019년 3월 31일 하차지점 10m 앞에서 멈춰 주민 3명이 20분가량 갇혔다.",
+          "source": "부산일보",
+          "url": "https://www.busan.com/view/busan/view.php?code=2019040321385564818",
+          "date": "2019-04-03"
+        }
+      ],
+      "reported_status": null,
+      "bus_stops": [],
+      "sources": [
+        {
+          "title": "부산 동구청 동구여행 '초량168계단' 안내",
+          "url": "https://www.bsdonggu.go.kr/board/view.donggu?boardId=BBS_0000089&menuCd=DOM_000000301002000000&startPage=1&dataSid=5000181",
+          "date": null
+        },
+        {
+          "title": "국제신문 '잦은 고장 초량 모노레일, 승강기형으로 교체'",
+          "url": "https://www.kookje.co.kr/mobile/view.asp?gbn=v&code=0300&key=20250227.22008007728",
+          "date": "2025-02-27"
+        },
+        {
+          "title": "부산일보 '더 재밌고 편해진 초량 이바구길' (2025-03-11 가동, 약 60m, 12인승)",
+          "url": "https://www.busan.com/view/busan/view.php?code=2025022618261156845",
+          "date": "2025-02-26"
+        },
+        {
+          "title": "부산일보 '‘툭하면 고장’ 산복도로 모노레일·경사형 엘리베이터 ‘불안하네’'",
+          "url": "https://www.busan.com/view/busan/view.php?code=2019040321385564818",
+          "date": "2019-04-03"
+        }
+      ]
+    },
+    {
+      "id": "jwacheon-1",
+      "name": "좌천동 경사형 엘리베이터 1구간 (부산포개항가도)",
+      "type": "경사형 엘리베이터",
+      "gu": "동구",
+      "dong": "좌천동",
+      "address": "좌천동 제일아파트 옆~증산동로 (1구간 36m)",
+      "lat": 35.1358993,
+      "lng": 129.0526407,
+      "coord_source": "OpenStreetMap way 1238343860 (highway=elevator, name=부산포개항가도 경사형 엘리베이터)의 중심점, Overpass API 조회. 두 way 중 길이가 짧은 쪽(약 35m)을 1구간(36m)으로 대응시킴",
+      "coord_confidence": "exact",
+      "lower_name": "제일아파트 옆",
+      "upper_name": "증산동로",
+      "stairs_count": null,
+      "hours": null,
+      "operator": "부산광역시 동구",
+      "opened": "2016-03",
+      "known_issues": [
+        {
+          "text": "2018년 11월 21일 고장으로 초등학생이 40여 분간 갇혔고, 2016년 3월 운행 시작 이후 모두 10차례 고장이 났다(1·2호기 합산 보도).",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20181207051500051",
+          "date": "2018-12-07"
+        }
+      ],
+      "reported_status": null,
+      "bus_stops": [],
+      "sources": [
+        {
+          "title": "한겨레 '증산에 오르니 ‘600년 부산포 역사’ 한눈에'",
+          "url": "https://www.hani.co.kr/arti/area/area_general/733579.html",
+          "date": null
+        },
+        {
+          "title": "연합뉴스 '부산 명물 산복도로 모노레일…잦은 고장에도 안전관리 허술'",
+          "url": "https://www.yna.co.kr/view/AKR20181207051500051",
+          "date": "2018-12-07"
+        },
+        {
+          "title": "부산일보 '‘툭하면 고장’ 산복도로 모노레일·경사형 엘리베이터 ‘불안하네’'",
+          "url": "https://www.busan.com/view/busan/view.php?code=2019040321385564818",
+          "date": "2019-04-03"
+        }
+      ]
+    },
+    {
+      "id": "jwacheon-2",
+      "name": "좌천동 경사형 엘리베이터 2구간 (부산포개항가도)",
+      "type": "경사형 엘리베이터",
+      "gu": "동구",
+      "dong": "좌천동",
+      "address": "좌천동 증산동로~좌천아파트·증산공원 방면 (2구간 62m)",
+      "lat": 35.1363505,
+      "lng": 129.0523152,
+      "coord_source": "OpenStreetMap way 1238343859 (highway=elevator, name=부산포개항가도 경사형 엘리베이터)의 중심점, Overpass API 조회. 두 way 중 길이가 긴 쪽(약 60m)을 2구간(62m)으로 대응시킴",
+      "coord_confidence": "exact",
+      "lower_name": "증산동로",
+      "upper_name": "좌천아파트 (증산공원 방면)",
+      "stairs_count": null,
+      "hours": null,
+      "operator": "부산광역시 동구",
+      "opened": "2016-03",
+      "known_issues": [
+        {
+          "text": "2018년 11월 21일 고장으로 초등학생이 40여 분간 갇혔고, 2016년 3월 운행 시작 이후 모두 10차례 고장이 났다(1·2호기 합산 보도).",
+          "source": "연합뉴스",
+          "url": "https://www.yna.co.kr/view/AKR20181207051500051",
+          "date": "2018-12-07"
+        }
+      ],
+      "reported_status": null,
+      "bus_stops": [],
+      "sources": [
+        {
+          "title": "한겨레 '증산에 오르니 ‘600년 부산포 역사’ 한눈에'",
+          "url": "https://www.hani.co.kr/arti/area/area_general/733579.html",
+          "date": null
+        },
+        {
+          "title": "연합뉴스 '부산 명물 산복도로 모노레일…잦은 고장에도 안전관리 허술'",
+          "url": "https://www.yna.co.kr/view/AKR20181207051500051",
+          "date": "2018-12-07"
+        },
+        {
+          "title": "부산일보 '‘툭하면 고장’ 산복도로 모노레일·경사형 엘리베이터 ‘불안하네’'",
+          "url": "https://www.busan.com/view/busan/view.php?code=2019040321385564818",
+          "date": "2019-04-03"
+        }
+      ]
+    },
+    {
+      "id": "somang-monorail",
+      "name": "소망계단 모노레일",
+      "type": "모노레일",
+      "gu": "서구",
+      "dong": "동대신동2가",
+      "address": "동대신동2가 87-28번지 일원 (동대신2동 소망계단, 91m)",
+      "lat": 35.114651,
+      "lng": 129.025061,
+      "coord_source": "OpenStreetMap way 1471719684·1334480802 (name=소망계단모노레일, railway=monorail) 두 구간을 이은 전체 노선의 양 끝점 중간점, Overpass API 조회",
+      "coord_confidence": "exact",
+      "lower_name": "망양로",
+      "upper_name": "중앙공원로",
+      "stairs_count": 192,
+      "hours": "평일 07:30~20:00, 주말 10:00~17:30 (부산관광공사 비짓부산 안내 기준)",
+      "operator": "부산광역시 서구",
+      "opened": "2022-05",
+      "known_issues": [],
+      "reported_status": null,
+      "bus_stops": [],
+      "sources": [
+        {
+          "title": "부산 서구신문 '산복도로 고지대 보행환경 확 좋아진다'",
+          "url": "https://www.bsseogu.go.kr/news/board/view.do?boardId=BBS_0000105&menuCd=DOM_000000501000000000&paging=ok&startPage=28&dataSid=238559",
+          "date": "2022-04-26"
+        },
+        {
+          "title": "부산 서구신문 '남부민1동·동대신2동 산복도로 주민들, 보행편의시설 운행에 함박웃음'",
+          "url": "https://www.bsseogu.go.kr/news/board/view.do?boardId=BBS_0000109&menuCd=DOM_000000505000000000&paging=ok&startPage=8&dataSid=238914",
+          "date": "2022-05-26"
+        },
+        {
+          "title": "비짓부산(부산관광공사) '다양한 색이 어우러진 닥밭골 벽화마을' 이용안내",
+          "url": "https://www.visitbusan.net/index.do?menuCd=DOM_000000201001001000&uc_seq=2104&lang_cd=ko",
+          "date": null
+        }
+      ]
+    },
+    {
+      "id": "cheonma-haneulgil",
+      "name": "천마하늘길 엘리베이터 (남부민1동 경사형 41.7m + 수직형 20m)",
+      "type": "경사형 엘리베이터",
+      "gu": "서구",
+      "dong": "남부민동",
+      "address": "남부민1동 동천주택 일원 (천마로~동천주택 하부: 경사형, 동천주택 하부~해돋이로: 수직형)",
+      "lat": 35.09111072,
+      "lng": 129.02267233,
+      "coord_source": "국토교통부_전국 버스정류장 위치정보_20261109 (data.go.kr/data/15067528, 파일데이터)의 '천마하늘길' 정류장(모바일번호 02197) 좌표. 시설 이름을 딴 천마로 정류장으로, 아래 승강장 부근의 근사 위치",
+      "coord_confidence": "approx",
+      "lower_name": "천마로",
+      "upper_name": "해돋이로",
+      "stairs_count": 259,
+      "hours": null,
+      "operator": "부산광역시 서구",
+      "opened": "2022-05",
+      "known_issues": [],
+      "reported_status": null,
+      "bus_stops": [],
+      "sources": [
+        {
+          "title": "부산 서구신문 '산복도로 고지대 보행환경 확 좋아진다'",
+          "url": "https://www.bsseogu.go.kr/news/board/view.do?boardId=BBS_0000105&menuCd=DOM_000000501000000000&paging=ok&startPage=28&dataSid=238559",
+          "date": "2022-04-26"
+        },
+        {
+          "title": "부산 서구신문 '남부민1동·동대신2동 산복도로 주민들, 보행편의시설 운행에 함박웃음'",
+          "url": "https://www.bsseogu.go.kr/news/board/view.do?boardId=BBS_0000109&menuCd=DOM_000000505000000000&paging=ok&startPage=8&dataSid=238914",
+          "date": "2022-05-26"
+        },
+        {
+          "title": "연합뉴스(보도자료) '부산 서구, 산복도로 고지대 보행환경 확 좋아진다'",
+          "url": "https://www.yna.co.kr/view/RPR20220420012500353",
+          "date": "2022-04-20"
+        }
+      ]
+    },
+    {
+      "id": "hocheon",
+      "name": "호천마을 경사형 엘리베이터",
+      "type": "경사형 엘리베이터",
+      "gu": "부산진구",
+      "dong": "범천동",
+      "address": "부산진구 범천동 1515-347번지 (백일사 인근부터 위쪽 52m)",
+      "lat": 35.142848,
+      "lng": 129.052147,
+      "coord_source": "OpenStreetMap way 1238343874 (name=호천생활문화센터, addr:district=부산진구, addr:subdistrict=범천동)의 중심점, Overpass API 조회. 호천마을 안의 지표 건물일 뿐 승강장 지점이 아닌 근사 위치. (처음 쓴 '아름빌아파트' 정류장 좌표는 역지오코딩 결과가 동구 범일1동이라 버림)",
+      "coord_confidence": "approx",
+      "lower_name": "1층 승강장 (백일사 인근)",
+      "upper_name": "2층 승강장 (호천마을)",
+      "stairs_count": null,
+      "hours": "매일 05:00~24:00",
+      "operator": "부산광역시 부산진구",
+      "opened": "2024-09",
+      "known_issues": [],
+      "reported_status": null,
+      "bus_stops": [],
+      "sources": [
+        {
+          "title": "부산일보 '부산진구 호천마을도 ‘경사형 엘리베이터’ 가동'",
+          "url": "https://www.busan.com/view/busan/view.php?code=2024091911132914199",
+          "date": "2024-09-19"
+        },
+        {
+          "title": "한겨레 '200계단 대신 엘리베이터…경사진 산동네에 “경사 난 기다”'",
+          "url": "https://www.hani.co.kr/arti/area/yeongnam/1161753.html",
+          "date": "2024-10-09"
+        },
+        {
+          "title": "연합뉴스 '고령자 많은 부산 산복도로 10곳에 엘리베이터 추가 설치'",
+          "url": "https://www.yna.co.kr/view/AKR20240925063200051",
+          "date": "2024-09-25"
+        },
+        {
+          "title": "부산일보 '경사형 엘리베이터, 산복도로 삶 끌어올린다'",
+          "url": "https://www.busan.com/view/busan/view.php?code=2024112818102653020",
+          "date": "2024-11-28"
+        }
+      ]
+    },
+    {
+      "id": "goejeong",
+      "name": "괴정동 고지대 경사형 엘리베이터 (1·2호기)",
+      "type": "경사형 엘리베이터",
+      "gu": "사하구",
+      "dong": "괴정동",
+      "address": "괴정동 1284-1번지 일원 (사하역 3번 출구 쪽 동원비스타아파트 하부도로~상부 승학로, 낙동대로302번길–낙동대로280번길 연결)",
+      "lat": 35.09962493,
+      "lng": 128.98482554,
+      "coord_source": "국토교통부_전국 버스정류장 위치정보_20261109 (data.go.kr/data/15067528, 파일데이터)의 '사하역비스타동원아파트' 정류장 좌표. 시설이 동원비스타아파트 하부도로에서 시작한다는 보도에 근거한 근사 위치",
+      "coord_confidence": "approx",
+      "lower_name": "동원비스타아파트 하부도로 (1호기)",
+      "upper_name": "승학로 (2호기)",
+      "stairs_count": null,
+      "hours": null,
+      "operator": "부산광역시 사하구",
+      "opened": "2026-09",
+      "known_issues": [],
+      "reported_status": null,
+      "bus_stops": [
+        {
+          "name": "괴정삼익아파트",
+          "lat": 35.0994708,
+          "lng": 128.9851413,
+          "dist_m": 33
+        },
+        {
+          "name": "괴정삼익아파트",
+          "lat": 35.0991537,
+          "lng": 128.9858331,
+          "dist_m": 106
+        }
+      ],
+      "sources": [
+        {
+          "title": "메트로신문 '부산시 사하구, 괴정동 고지대에 경사형 엘리베이터 준공'",
+          "url": "https://www.metroseoul.co.kr/article/20260916500484",
+          "date": "2026-09-16"
+        },
+        {
+          "title": "사하구청 사하구정 '괴정동 고지대 엘리베이터 타고 가요'",
+          "url": "https://english.saha.go.kr/news/list.do?nsCode=001&mId=0100000000",
+          "date": null
+        }
+      ]
+    },
+    {
+      "id": "goundeul",
+      "name": "고운들공영주차장 수직이동 엘리베이터 (고분도리산복마을)",
+      "type": "수직 엘리베이터",
+      "gu": "서구",
+      "dong": "서대신동",
+      "address": "서대신1동 해돋이로378번길(고운들공영주차장) 일원",
+      "lat": 35.10686045,
+      "lng": 129.01371119,
+      "coord_source": "국토교통부_전국 버스정류장 위치정보_20261109 (data.go.kr/data/15067528, 파일데이터)의 '고운들공영주차장' 정류장 좌표. 엘리베이터가 이 공영주차장에 붙어 있다는 서구 자료에 근거한 근사 위치",
+      "coord_confidence": "approx",
+      "lower_name": "간선도로변 저지대",
+      "upper_name": "해돋이로 (산복도로)",
+      "stairs_count": null,
+      "hours": null,
+      "operator": "부산광역시 서구",
+      "opened": null,
+      "known_issues": [],
+      "reported_status": null,
+      "bus_stops": [],
+      "sources": [
+        {
+          "title": "부산 서구신문 '산복도로변 급경사지 확 개선된다'",
+          "url": "https://www.bsseogu.go.kr/news/board/view.do?boardId=BBS_0000105&menuCd=DOM_000000501000000000&paging=ok&startPage=70&dataSid=5392",
+          "date": null
+        },
+        {
+          "title": "부산 서구신문 '동대신동 주민 위한 망양엘리베이터 개통'",
+          "url": "https://www.bsseogu.go.kr/news/board/view.do?boardId=BBS_0000109&menuCd=DOM_000000505000000000&paging=ok&startPage=26&dataSid=209073",
+          "date": null
+        },
+        {
+          "title": "서울경제 '부산 서구 산복도로 일원 보행환경 확 좋아진다'",
+          "url": "https://www.sedaily.com/NewsView/1VE7NLU805",
+          "date": null
+        }
+      ]
+    }
+  ],
+  "unverified": [
+    {
+      "name": "호천마을 경사형 엘리베이터 좌표",
+      "why": "승강장 자체의 좌표를 얻지 못해 마을 안 지표 건물(OSM 호천생활문화센터) 좌표를 썼다. 실제 승강장과의 거리는 확인하지 못했다."
+    },
+    {
+      "name": "근사(approx) 좌표 6곳",
+      "why": "영주동 고지대 경사형, 영주 오름길(어반코어), 천마하늘길, 호천마을, 괴정동, 고운들공영주차장은 시설 자체가 OSM에 없어 인근 정류장·도로·건물 좌표로 대신했다. 지번 주소를 좌표로 바꿔 주는 키 없는 지오코더가 없어 현장 보정이 필요하다."
+    },
+    {
+      "name": "운행 시간(초량168계단 하늘길)",
+      "why": "동구청 공식 안내에서 운행 시간을 찾지 못했다. 블로그는 06:00~23:00, 나무위키는 06:00~24:00으로 서로 달라 null로 두었다."
+    },
+    {
+      "name": "운행 시간(영주동 고지대 경사형, 영주 오름길 엘리베이터, 좌천동 1·2구간, 천마하늘길, 괴정동, 고운들공영주차장)",
+      "why": "출처에서 현재 운행 시간을 확인하지 못해 null. 좌천동은 2016년 개통 당시 '24시간 운영하며 시간대 결정 예정'이라는 보도만 있다."
+    },
+    {
+      "name": "영주동 오름길 모노레일 운행 시간",
+      "why": "중구청 안내는 07:00~20:00, OSM 태그는 06:00-22:00으로 다르다. 중구청 값을 적었으나 최신 여부는 확인하지 못했다."
+    },
+    {
+      "name": "영주동 고지대 경사형 엘리베이터의 현재 운행 여부",
+      "why": "2026-11-27까지 부품 교체 작업을 마칠 계획이라는 2026-11-24 보도까지만 확인했다. 실제 재개 여부는 확인하지 못했다. 고장 횟수도 국제신문(78회)과 구의회 발언(7월까지 77건)의 집계가 다르다."
+    },
+    {
+      "name": "고운들공영주차장 엘리베이터 개통 시기",
+      "why": "서울경제 기사에 '지난해 6월 개통'이라고만 있고 기사 날짜를 확인하지 못해 opened를 null로 두었다."
+    },
+    {
+      "name": "계단 수(영주동 오름길 모노레일, 영주동 경사형, 좌천동, 호천마을, 괴정동)",
+      "why": "정확한 계단 수를 밝힌 출처가 없다(호천마을 '200여 개', 좌천동 '190여 개'는 어림수라 넣지 않음)."
+    },
+    {
+      "name": "닥밭골행복마을 수직이동 엘리베이터 (서구 동대신2동 북산리공영주차장 옆, 높이 30m)",
+      "why": "서구 자료로 존재는 확인했으나 좌표를 얻지 못했다."
+    },
+    {
+      "name": "망양엘리베이터 (서구 동대신1동 망양공영주차장, 보동길–망양로)",
+      "why": "서구신문으로 존재는 확인했으나 좌표와 개통 연도를 확인하지 못했다."
+    },
+    {
+      "name": "샛디산복마을 수직이동 엘리베이터 2기 (서구 남부민1·2동, 해돋이로–천마산로)",
+      "why": "2024년 완공 예정이라는 2022년 자료만 확인. 준공 여부와 좌표 미확인."
+    },
+    {
+      "name": "신선마을 수직형 엘리베이터 (영도구 신선동)",
+      "why": "2026년 9월 '수직형 엘리베이터 하부 유휴지' 정비 보도로 설치는 짐작되나, 위치·개통일·좌표를 확인하지 못했다."
+    },
+    {
+      "name": "동구 추가 계획분 (좌천아파트 3호기, 이중섭계단, 초량48계단, 수정산가족체육공원, 금성고 일원)",
+      "why": "2025년 12월 기준 '추진 중·계획' 보도까지만 확인. 개통 여부 미확인."
+    },
+    {
+      "name": "대청동 고지대 경사형 엘리베이터 (중구, 그린그린센터~대청북길)",
+      "why": "계획 보도만 확인. 준공 여부 미확인(2026년 구의회 발언은 중구 경사형을 2기로만 언급)."
+    },
+    {
+      "name": "다대동 수직형 엘리베이터 (사하구 다대동 93-5)",
+      "why": "2024년 9월 준공 보도는 있으나 좌표를 얻지 못했다."
+    },
+    {
+      "name": "중구의 그 밖의 수직형 엘리베이터 (동광동 40계단 엘리베이터, 보수동 오르미 승강기 등, 구의회 발언상 수직형 11기)",
+      "why": "개별 위치와 좌표를 확인하지 못했다."
+    },
+    {
+      "name": "중앙공원 충혼탑 경사형 엘리베이터",
+      "why": "OSM(way 1334480796, 운영 중앙공원사업소)에 있으나 구청 운영 주거지 시설이 아니어서 제외했다."
+    },
+    {
+      "name": "목장원 모노레일 (영도구)",
+      "why": "OSM상 운영자가 민간((주)목장원)이라 제외했다."
+    },
+    {
+      "name": "'2024년 13곳, 2025년까지 22곳' 전체 목록",
+      "why": "연합뉴스(2024-09-25)·부산일보(2024-11-28)에 개수는 있으나 시설별 명단이 없어 대조하지 못했다."
+    },
+    {
+      "name": "공공데이터포털 전용 데이터셋",
+      "why": "data.go.kr에서 '경사형 엘리베이터', '모노레일', 구별 승강기 현황을 검색했으나 해당 시설 데이터셋을 찾지 못했다. data.busan.go.kr은 확인하지 못했다."
+    },
+    {
+      "name": "버스 정류장 목록",
+      "why": "OSM(Overpass) 300m 조회 결과 대부분 시설에서 이름 있는 정류장이 없어 빈 목록이다. OSM의 부산 정류장 수록이 드물기 때문이며, 국토교통부 전국 버스정류장 위치정보로 채울 수 있으나 지시된 방식(Overpass)만 적용했다."
+    }
+  ]
+}

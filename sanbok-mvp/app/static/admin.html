@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>산복도로 승강기 알림 — 관리</title>
+  <!-- 글꼴: Noto Sans KR, Chakra Petch (SIL OFL 1.1) — Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&family=Chakra+Petch:wght@700&display=swap">
+  <link rel="stylesheet" href="/static/style.css?v=3">
+</head>
+<body>
+  <div class="gov-strip wide"><div class="inner"><b>해커톤 시연용 화면</b>입니다 · 부산광역시 공식 누리집이 아닙니다</div></div>
+
+  <header class="top wide">
+    <div class="inner">
+      <a class="brand" href="/" aria-label="산복도로 승강기 알림 처음으로">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-text">
+          <span class="eng">BUSAN HILLSIDE LIFT</span>
+          <strong>산복도로 승강기 알림</strong>
+        </span>
+      </a>
+    </div>
+    <nav class="gnb" aria-label="화면 이동">
+      <div class="inner">
+        <a href="/">주민</a>
+        <a href="/staff">안내원</a>
+        <a href="/admin" class="on" aria-current="page">관리</a>
+      </div>
+    </nav>
+    <div class="brand-line"></div>
+  </header>
+
+  <div class="page-title wide">
+    <div class="inner">
+      <h1>관리 화면 <span class="demo-tag">시연용 · 로그인 없음</span></h1>
+      <p>승강기별 멈춤 이력과 주민 신고를 봅니다.</p>
+    </div>
+  </div>
+
+  <p id="conn" class="conn" role="alert" hidden>연결이 끊겼습니다. 다시 연결하는 중…</p>
+
+  <main class="wrap wide">
+    <p id="sample-note" class="small" hidden>지금은 [예시] 자료로 보여 드립니다. 실제 시설이 아닙니다.</p>
+
+    <div id="kpis" class="kpis"></div>
+
+    <h2>승강기별 현황</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>승강기</th><th>구·동</th><th>지금 상태</th><th>멈춤 횟수</th><th>멈춘 시간 합계</th>
+            <th>마지막 변경</th><th>주민 신고(1시간)</th>
+          </tr>
+        </thead>
+        <tbody id="fac-rows"></tbody>
+      </table>
+    </div>
+    <p class="small">멈춤 횟수·시간은 이 화면에 입력된 기록으로만 셉니다. 실제 고장 통계가 아닙니다.
+      <span class="tag seed">초기값</span> 은 확인 없이 ‘운행 중’으로 넣어 둔 값,
+      <span class="tag src">공개 자료</span> 는 공지·기사에 나온 상태를 옮긴 값입니다.</p>
+
+    <h2>기록 (최신순)</h2>
+    <div class="toolbar">
+      <label for="filter" style="margin:0">승강기</label>
+      <select id="filter"><option value="">전체</option></select>
+      <button id="btn-reset" type="button" class="danger">시연 초기화</button>
+      <span id="reset-msg" class="small" role="status"></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>시각</th><th>승강기</th><th>종류</th><th>상태</th><th>메모</th><th>입력</th></tr>
+        </thead>
+        <tbody id="event-rows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer class="site-foot wide">
+    <div class="inner">
+      <ul class="links">
+        <li><a href="/">주민 화면</a></li>
+        <li><a href="/staff">안내원 화면</a></li>
+        <li><a href="/admin">관리 화면</a></li>
+      </ul>
+      <p><strong>산복도로 승강기 알림</strong></p>
+      <p>해커톤 시연용 화면이며 부산광역시 공식 누리집이 아닙니다.</p>
+    </div>
+  </footer>
+
+  <script src="/static/common.js"></script>
+  <script src="/static/admin.js"></script>
+</body>
+</html>
