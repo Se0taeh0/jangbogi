@@ -114,6 +114,19 @@ if ('serviceWorker' in navigator) {
   })
 }
 
+// 서비스 워커가 남긴 감사 알림 표시(sw.js markThanks)를 읽고 지운다. 없으면 null, 있으면 { at, opened }
+export async function takePendingThanks() {
+  try {
+    if (!('caches' in window)) return null
+    const c = await caches.open('hs4-flags')
+    const r = await c.match('/__hs4/pending-thanks')
+    if (!r) return null
+    const f = await r.json()
+    await c.delete('/__hs4/pending-thanks')
+    return Date.now() - (f.at || 0) < 12 * 3600 * 1000 ? f : null // 반나절 넘은 표시는 버림
+  } catch { return null }
+}
+
 export async function send(to, payload) {
   const msg = { ...payload, to, sentAt: Date.now() }
   if (bc) bc.postMessage(msg)
