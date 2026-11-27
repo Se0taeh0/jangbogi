@@ -20,12 +20,19 @@
   "artist": "hyolee2",
   "desc": "부산광역시 동구에 있는 초량시장"
  },
- "stairs": {
-  "file": "File:2019 168계단.png",
-  "page": "https://commons.wikimedia.org/wiki/File:2019_168%EA%B3%84%EB%8B%A8.png",
-  "license": "CC BY 3.0",
-  "artist": "Visit Busan",
-  "desc": "168 stairs in Busan in 2019"
+ "vendor": {
+  "file": "File:Oldder woman selling vegetables and more things.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Oldder_woman_selling_vegetables_and_more_things.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "AramBobba",
+  "desc": "채소를 파는 어르신 (가로 1080px로 줄임)"
+ },
+ "hillside": {
+  "file": "File:Colorful hillside homes in Busan (55618802222).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Colorful_hillside_homes_in_Busan_(55618802222).jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Sergiy Galyonkin",
+  "desc": "Colorful houses and rooftops across a hillside neighborhood in Busan (가로 1440px로 줄임)"
  },
  "mart_homeplus": {
   "file": "File:Homeplus Dongchon branch 20161009 093412.jpg",

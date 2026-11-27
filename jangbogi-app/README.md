@@ -24,6 +24,17 @@ npm run build && npm run preview   # 서비스 워커까지 확인
 - 배차: OR-Tools VRP(정원 6, 출발 수정2동 행정복지센터 → 시장), 픽업 지점마다 동행자 왕복 도보+2분. 호차별 순서는 720가지 전수 비교로 검증
 - 시간: 9:00 첫 픽업, 마지막 하차 13:00 이전, 귀가는 태운 순서의 역순
 - 재생성: `python tools/gen_demo.py out.json 후보좌표.json` (ortools, protobuf 필요)
+- 차마다 다른 목적지: `python tools/gen_multi.py src/data/demo.json choryang busanjin` → 1호차 초량전통시장, 2호차(시연 주인공) 수정시장 그대로, 3호차 부산진시장.
+  묶음은 그대로 두고 경로·시간만 OSRM으로 다시 계산, 태우는 순서는 전수 비교. 주인공 차는 녹음된 전날 알림 음성(rem_demo)과 맞추려고 손대지 않는다.
+
+## 카카오맵 설정
+- 지도는 카카오맵이 1순위. 키가 없거나 못 불러오면 Leaflet + OpenStreetMap으로 자동 전환된다(`src/lib/MapView.jsx`, 콘솔에 `[지도] 카카오맵 대신 …` 경고).
+- 로컬: `jangbogi-app/.env.local`에 `VITE_KAKAO_JS_KEY=JavaScript키` (커밋 안 됨). 키를 바꾸면 개발 서버를 다시 켠다.
+- Vercel: 환경 변수 `VITE_KAKAO_JS_KEY` 추가 후 **재배포**.
+- 카카오 개발자 사이트 → 앱 → 플랫폼 키 → JavaScript 키 → **JavaScript SDK 도메인**에 여는 주소를 모두 등록(`http`/`https`, 포트까지 정확히, 끝에 `/` 없이):
+  `http://localhost:5173`, 폰 테스트용 `http://(노트북 IP):5173`(와이파이가 바뀌면 IP도 바뀜), Vercel 배포 주소.
+  등록 안 된 주소에서는 SDK가 401 `domain mismatched`로 막혀 OSM으로 뜬다.
+- 앱 설정에서 카카오맵 사용 설정 ON 필요.
 
 ## 웹 푸시 설정 (Vercel)
 1. `npx web-push generate-vapid-keys`
@@ -33,11 +44,12 @@ npm run build && npm run preview   # 서비스 워커까지 확인
 - `PUSH_SECRET`은 화면 코드에 들어가므로 완전한 보안은 아니다(받는 기기가 우리 두 대뿐이라 시연용으로 허용).
 
 ## 아직 안 된 것
-- 카카오맵·카카오내비 전환(지금은 Leaflet + OSM + OSRM)
+- 카카오내비 전환(지도는 카카오맵, 이동 시간·경로는 아직 OSRM으로 미리 계산한 값)
 - 실제 기기 웹 푸시 수신 확인(https 배포 필요)
 - 수정시장·이마트 문현점 좌표는 근사값, 장소 목록 영업 여부 미확인
 - 집 좌표는 로드뷰로 한 번 더 확인 필요
 
 ## 라이선스
 React(MIT), Vite(MIT), vite-plugin-pwa(MIT), Workbox(MIT), Leaflet(BSD-2), web-push(MPL-2.0), OR-Tools(Apache-2.0),
-지도·경로 데이터 © OpenStreetMap contributors(ODbL), OSRM(BSD-2), 표고 SRTM(opentopodata), 역지오코딩 Nominatim
+지도·경로 데이터 © OpenStreetMap contributors(ODbL), OSRM(BSD-2), 표고 SRTM(opentopodata), 역지오코딩 Nominatim,
+카카오맵 JavaScript API(카카오 이용약관, 오픈소스 아님)

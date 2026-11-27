@@ -4,7 +4,7 @@ import {
   reminderText, reminderIds, store, speak, say, enableVoice, hasKoreanVoice, send, onMessage, hm,
 } from '../lib/core'
 import credits from '../data/credits.json'
-import { useLeaflet, emojiIcon, L } from '../lib/MapView'
+import { useMap, emojiIcon } from '../lib/MapView'
 
 const PHONE = '051-000-0000' // 시연용 담당 기관 번호(가상)
 const WD = ['일', '월', '화', '수', '목', '금', '토']
@@ -47,23 +47,24 @@ function Feed({ items, start = 0, onIndex, renderBg, renderCaption, voice }) {
 
 function BoardMap({ uid }) {
   const r = residentById(uid)
-  const [ref, mapRef] = useLeaflet(r.home, 18)
+  const [ref, map] = useMap(r.home, 18)
   useEffect(() => {
-    const m = mapRef.current; if (!m) return
-    const g = L.layerGroup().addTo(m)
-    L.marker(r.home, { icon: emojiIcon('🏠', { size: 42, bg: '#fff7e6', border: '#c4551e' }) }).addTo(g).bindTooltip('우리 집', { permanent: true, direction: 'top', offset: [0, -20], className: 'tip' })
-    L.marker(r.board, { icon: emojiIcon('🚐', { size: 42, bg: '#eef6ee', border: '#4f7a55' }) }).addTo(g).bindTooltip('차가 서는 곳', { permanent: true, direction: 'bottom', offset: [0, 20], className: 'tip' })
-    L.polyline([r.home, r.board], { color: '#c4551e', weight: 5, dashArray: '2 10', lineCap: 'round' }).addTo(g)
-    m.fitBounds(L.latLngBounds([r.home, r.board]).pad(0.9), { maxZoom: 18 })
+    if (!map) return
+    const g = map.group()
+    g.marker(r.home, emojiIcon('🏠', { size: 42, bg: '#fff7e6', border: '#c4551e' }), { label: { text: '우리 집', dir: 'top', offset: [0, -20], cls: 'tip' } })
+    g.marker(r.board, emojiIcon('🚐', { size: 42, bg: '#eef6ee', border: '#4f7a55' }), { label: { text: '차가 서는 곳', dir: 'bottom', offset: [0, 20], cls: 'tip' } })
+    g.polyline([r.home, r.board], { color: '#c4551e', weight: 5, dash: 'dot' })
+    map.fit([r.home, r.board], { pad: 0.9, maxZoom: 18 })
     return () => g.remove()
-  }, [uid])
+  }, [map, uid])
   return <div ref={ref} className="ticket-map" />
 }
 
 function Ticket({ booking, fresh }) {
   const r = residentById(LIVE); const p = placeById(booking.place)
   const ride = isDemoCombo(booking) ? myRide(LIVE) : null
-  const total = isDemoCombo(booking) ? demo.after.reduce((s, c) => s + c.order.length, 0) : 1
+  // 같은 시간·같은 장소로 가는 사람 수 (차마다 목적지가 다를 수 있으므로 내 장소로 가는 차만 센다)
+  const total = isDemoCombo(booking) ? demo.after.filter((c) => (c.place || demo.demo.place) === booking.place).reduce((s, c) => s + c.order.length, 0) : 1
   return (
     <div className="ticket">
       {fresh && <div className="stamp">신청 완료</div>}
@@ -114,6 +115,7 @@ export default function UserApp({ onLogout }) {
   }), [])
   useEffect(() => {
     if (step === 'home') say(['home'], `${first} 어르신, 무엇을 도와드릴까요? 장보기를 누르세요.`)
+    if (step === 'kind') say(['k_market', 'k_mart'], '어디로 가실까요? 전통시장인가요, 마트인가요?')
     if (step === 'slot') say(['slotQ'], '오전에 가실까요, 오후에 가실까요?')
   }, [step])
 
@@ -132,7 +134,7 @@ export default function UserApp({ onLogout }) {
   function railSay() { // [녹음 조각, 대신 읽을 글]
     if (step === 'date') return [['d_' + days[di]], dayLong(days[di])]
     if (step === 'place') return [[places[pi] && 'p_' + places[pi].id], places[pi] && places[pi].name]
-    if (step === 'kind') return [['k_' + kind], '전통시장인가요, 마트인가요?']
+    if (step === 'kind') return [['k_market', 'k_mart'], '어디로 가실까요? 전통시장인가요, 마트인가요?']
     if (step === 'slot') return [['slotQ'], '오전에 가실까요, 오후에 가실까요?']
     if (step === 'confirm') return [['dc_' + draft.date, `c_${draft.slot}_${draft.place}`], `${dayLong(draft.date)} ${SLOTS[draft.slot].label}, ${placeById(draft.place).name} 가시는 거 맞지요?`]
     if ((step === 'done' || step === 'ticket') && booking) return [reminderIds(booking), reminderText(booking)]
@@ -158,9 +160,9 @@ export default function UserApp({ onLogout }) {
 
       {step === 'start' && (
         <section className="cover">
-          <img src="/img/stairs.jpg" alt="부산 동구 168계단" />
+          <img src="/img/hillside.jpg" alt="부산 산동네 언덕의 알록달록한 집들" />
           <div className="shade strong" />
-          <Credit k="stairs" />
+          <Credit k="hillside" />
           <div className="cover-text">
             <p className="kicker">동구 산복도로 · 같이 장보러 가요</p>
             <h1>{first} 어르신,<br />오늘도 반가워요</h1>
@@ -176,15 +178,10 @@ export default function UserApp({ onLogout }) {
         <section className="home">
           <p className="hello">{first} 어르신,<br /><b>무엇을 도와드릴까요?</b></p>
           <button className="tile-photo" onClick={() => goto('date')}>
-            <img src="/img/choryang2.jpg" alt="" /><div className="shade" />
-            <div className="tile-cap"><span className="big-emoji">🛒</span><b>장보기</b><small>이웃이랑 같이 시장 가기</small></div>
+            <img src="/img/market_vendor.jpg" alt="" /><div className="shade" />
+            <div className="tile-cap"><b>장보기</b><small>이웃이랑 같이 시장 가기</small></div>
           </button>
-          <div className="tile-row">
-            <button className="tile-soft sos" disabled><span>🚨</span><b>위급할 때</b><small>준비 중</small></button>
-            <button className="tile-soft" disabled><span>🌱</span><b>준비 중</b><small>세 번째 기능</small></button>
-          </div>
-          {booking && <button className="pill outline" onClick={() => goto('ticket')}>📋 내 장보기 표 보기</button>}
-          <Credit k="choryang2" />
+          <Credit k="vendor" />
         </section>
       )}
 
@@ -200,14 +197,22 @@ export default function UserApp({ onLogout }) {
       )}
 
       {step === 'kind' && (
-        <Feed items={['market', 'mart']} start={kind === 'mart' ? 1 : 0} voice={(k) => [['k_' + k], `어디로 가실까요? ${KINDS[k]}`]}
-          renderBg={(k) => <><img className="bg" src={`/img/${KIND_PHOTO[k]}.jpg`} alt="" /><Credit k={KIND_PHOTO[k]} note={k === 'mart' ? '예시 사진' : '초량시장'} /></>}
-          renderCaption={(k) => (<>
-            <p className="kicker">어디로 가실까요?</p>
-            <h2>{KINDS[k]}</h2>
-            <p className="sub">{k === 'market' ? '사람 구경, 단골 가게 · ' : '큰 마트 · '}{demo.places.filter((p) => p.kind === k).length}곳</p>
-            <button className="pill" onClick={() => { setKind(k); const list = demo.places.filter((p) => p.kind === k); setPi(Math.max(0, list.findIndex((p) => p.id === demo.demo.place))); goto('place') }}>{KINDS[k]} 갈래요</button>
-          </>)} />
+        <section className="kinds">
+          <p className="kicker dark">어디로 가실까요?</p>
+          {['market', 'mart'].map((k) => (
+            <div className="kind-card" key={k}>
+              <button className="tile-photo" onClick={() => { setKind(k); const list = demo.places.filter((p) => p.kind === k); setPi(Math.max(0, list.findIndex((p) => p.id === demo.demo.place))); goto('place') }}>
+                <img src={`/img/${KIND_PHOTO[k]}.jpg`} alt="" /><div className="shade" />
+                <div className="tile-cap">
+                  <b>{KINDS[k]}</b>
+                  <small>{k === 'market' ? '사람 구경, 단골 가게 · ' : '큰 마트 · '}{demo.places.filter((p) => p.kind === k).length}곳</small>
+                  <span className="go">{KINDS[k]} 갈래요 ›</span>
+                </div>
+              </button>
+              <Credit k={KIND_PHOTO[k]} note={k === 'mart' ? '예시 사진' : '초량시장'} />
+            </div>
+          ))}
+        </section>
       )}
 
       {step === 'place' && places.length > 0 && (

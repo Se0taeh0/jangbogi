@@ -17,8 +17,9 @@ export const dayLong = (s) => { const d = parseYmd(s); return `${d.getMonth() + 
 export function selectableDays() { // 오늘 ~ 7일 뒤
   const t = today(); return Array.from({ length: 8 }, (_, i) => ymd(new Date(t.getFullYear(), t.getMonth(), t.getDate() + i)))
 }
-export const hm = (min) => { const h = Math.floor(min / 60), m = Math.round(min % 60); return `${h}시${m ? ' ' + m + '분' : ''}` }
-export const hhmm = (min) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(Math.round(min % 60)).padStart(2, '0')}`
+// 분을 먼저 반올림해야 10:59.6 이 "10:60" 이 아니라 "11:00" 이 된다
+export const hm = (min) => { const t = Math.round(min), h = Math.floor(t / 60), m = t % 60; return `${h}시${m ? ' ' + m + '분' : ''}` }
+export const hhmm = (min) => { const t = Math.round(min); return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` }
 
 export const SLOTS = { am: { label: '오전', range: '9시 ~ 13시' }, pm: { label: '오후', range: '13시 ~ 17시' } }
 export const KINDS = { market: '전통시장', mart: '마트' }
@@ -26,6 +27,8 @@ export const placeById = (id) => demo.places.find((p) => p.id === id)
 export const residentById = (id) => demo.residents.find((r) => r.id === id)
 export const LIVE = demo.demo.liveUser
 export const CAR_COLORS = ['#e8590c', '#1971c2', '#2f9e44', '#9c36b5', '#c2255c']
+// 차마다 목적지가 다를 수 있다(tools/gen_multi.py). 목적지가 없으면 시연 조합의 장소
+export const carPlace = (c) => placeById(c.place || demo.demo.place)
 
 // 시연 조합인지 (하드코딩 결과가 있는 조합)
 export const isDemoCombo = (b) => b && b.date === demo.demo.date && b.slot === demo.demo.slot && b.place === demo.demo.place
