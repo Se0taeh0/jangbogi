@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  demo, LIVE, CAR_COLORS, SLOTS, dayLabel, placeById, residentById, hhmm, store, send, onMessage, reminderText, carPlace,
+  demo, LIVE, CAR_COLORS, SLOTS, dayLabel, placeById, residentById, hhmm, store, send, onMessage, reminderText, carPlace, THANKS,
 } from '../lib/core'
 import { useMap, emojiIcon } from '../lib/MapView'
 import { buildSim } from '../lib/sim'
@@ -92,6 +92,10 @@ function Simulation({ applied }) {
   const sims = useMemo(() => buildSim(applied ? demo.after : demo.before), [applied])
   const [tm, setTm] = useState(T0)
   const [playing, setPlaying] = useState(false)
+  const [fast, setFast] = useState(false) // 2배속
+  const [thanks, setThanks] = useState(null) // 감사 알림 보낸 결과
+  // 감사 알림은 '운행 시작'으로 재생해 끝까지 간 운행에만, 운행마다 한 번. armed: 운행 시작을 눌렀고 아직 안 보냄
+  const run = useRef({ id: 0, armed: false })
   const marks = useRef(null)
   useEffect(() => {
     if (!map) return
@@ -120,12 +124,24 @@ function Simulation({ applied }) {
     let raf, last = performance.now()
     const step = (now) => {
       const dt = (now - last) / 1000; last = now
-      setTm((t) => { const nt = t + dt * (T1 - T0) / DURATION; if (nt >= T1) { setPlaying(false); return T1 } return nt })
+      setTm((t) => { const nt = t + dt * (fast ? 2 : 1) * (T1 - T0) / DURATION; if (nt >= T1) { setPlaying(false); return T1 } return nt })
       raf = requestAnimationFrame(step)
     }
     raf = requestAnimationFrame(step)
     return () => cancelAnimationFrame(raf)
-  }, [playing])
+  }, [playing, fast]) // 재생 중에 2배속을 바꾸면 그 시각부터 빠르기만 바뀜
+  // 재생이 끝(T1)에 닿으면 사용자 폰으로 감사 알림. 처음부터·손으로 옮기기는 armed를 꺼서 보내지 않는다
+  useEffect(() => {
+    if (tm < T1 || !run.current.armed) return
+    run.current.armed = false // 다시 그려지거나 이 effect가 또 돌아도 한 번만
+    const id = run.current.id
+    send('user', THANKS).then((r) => {
+      if (run.current.id !== id) return // 그새 새 운행을 시작했으면 지난 결과는 띄우지 않음
+      setThanks(r && r.ok ? '보냈어요 ✓' : `같은 브라우저 탭으로만 전달됨 (${(r && (r.reason || r.error)) || '푸시 미설정'})`)
+    })
+  }, [tm])
+  const startRun = () => { run.current = { id: run.current.id + 1, armed: true }; setThanks(null) }
+  const cancelRun = () => { run.current = { id: run.current.id + 1, armed: false }; setThanks(null) }
   // 장보기 시간에는 시장을 가까이 비춰 돌아다니는 모습을 보여 줌. 목적지가 여럿이면 1호차 시장부터 차례로
   const shopStart = Math.max(...sims.map((s) => s.arrive)) + 3, shopEnd = Math.min(...sims.map((s) => s.car.gather)) - 3
   const markets = useMemo(() => [...new Map(sims.map((s) => [s.market.join(), { pos: s.market, name: carPlace(s.car).name }])).values()], [sims])
@@ -143,16 +159,20 @@ function Simulation({ applied }) {
         <div className="clock">{hhmm(tm)}</div>
         <p className="phase">{phase}</p>
         <div className="row">
-          <button className="btn primary" onClick={() => { if (tm >= T1) setTm(T0); setPlaying((p) => !p) }}>{playing ? '⏸ 멈춤' : '▶ 운행 시작'}</button>
-          <button className="btn" onClick={() => { setPlaying(false); setTm(T0) }}>⏮ 처음부터</button>
+          <button className="btn primary" onClick={() => { if (!playing) startRun(); if (tm >= T1) setTm(T0); setPlaying((p) => !p) }}>{playing ? '⏸ 멈춤' : '▶ 운행 시작'}</button>
+          <button className="btn" onClick={() => { cancelRun(); setPlaying(false); setTm(T0) }}>⏮ 처음부터</button>
         </div>
-        <input type="range" min={T0} max={T1} step={1} value={tm} onChange={(e) => { setPlaying(false); setTm(Number(e.target.value)) }} />
+        <div className="row speed">
+          <button className="btn toggle" aria-pressed={fast} onClick={() => setFast((f) => !f)}>2배속</button>
+        </div>
+        <input type="range" min={T0} max={T1} step={1} value={tm} onChange={(e) => { cancelRun(); setPlaying(false); setTm(Number(e.target.value)) }} />
+        {thanks && <p className="sim-sent" role="status">감사 알림: {thanks}</p>}
         {sims.map((s, i) => (
           <div key={i} className="carbox" style={{ borderColor: CAR_COLORS[i] }}>
             <b style={{ color: CAR_COLORS[i] }}>{i + 1}호차</b> → {carPlace(s.car).name} · 탑승 {s.onboard(tm)} / {s.rs.length}명
           </div>
         ))}
-        <p className="muted tiny">실제 약 4시간(8:50~13:05)을 {DURATION}초로 재생 · 돌아올 때는 태운 순서의 역순으로 내려 드림</p>
+        <p className="muted tiny">실제 약 4시간(8:50~13:05)을 {fast ? DURATION / 2 : DURATION}초로 재생 · 끝까지 재생하면 사용자 폰으로 감사 알림 · 돌아올 때는 태운 순서의 역순으로 내려 드림</p>
       </aside>
     </div>
   )
