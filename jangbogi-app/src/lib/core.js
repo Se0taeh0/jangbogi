@@ -1,4 +1,5 @@
 import demo from '../data/demo.json'
+import voiceList from '../data/voice.json'
 
 export { demo }
 
@@ -53,10 +54,34 @@ export const store = {
   del: (k) => localStorage.removeItem(K + k),
 }
 
-// ---- 음성 (Web Speech API). 크롬은 첫 터치 전 재생을 막으므로 "시작" 버튼 이후에만 호출
+// ---- 음성. 1순위: 미리 녹음한 TaemongTS 목소리(public/voice/*.mp3), 없으면 브라우저 TTS(Web Speech API)
+// 크롬은 첫 터치 전 재생을 막으므로 "시작" 버튼 이후에만 호출
+const VOICE = new Set(voiceList)
 let voiceOn = false
-export function enableVoice() { voiceOn = true; speak('') }
+let player = null
+let queue = []
+function playNext() {
+  const id = queue.shift(); if (!id) return
+  player.src = `/voice/${id}.mp3`
+  player.play().catch(() => {})
+}
+export function enableVoice() {
+  voiceOn = true
+  if (!player) { player = new Audio(); player.preload = 'auto'; player.addEventListener('ended', () => setTimeout(playNext, 150)) }
+  speak('')
+}
+// ids: 녹음 조각 이름 배열(이어서 재생). 하나라도 없으면 text를 브라우저 음성으로 읽음
+export function say(ids, text) {
+  if (!voiceOn) return
+  const list = (ids || []).filter(Boolean)
+  if (list.length && list.every((id) => VOICE.has(id))) {
+    try { window.speechSynthesis && window.speechSynthesis.cancel() } catch { /* 무시 */ }
+    player.pause(); queue = [...list]; playNext(); return
+  }
+  speak(text)
+}
 export function speak(text) {
+  if (player) { player.pause(); queue = [] }
   if (!voiceOn || !('speechSynthesis' in window)) return
   try {
     window.speechSynthesis.cancel()
@@ -102,4 +127,10 @@ export async function subscribePush() {
   const reg = await navigator.serviceWorker.ready
   const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) }))
   return JSON.stringify(sub)
+}
+
+// 알림·안내 음성 조각 이름
+export function reminderIds(b) {
+  if (isDemoCombo(b)) return ['rem_demo']
+  return ['dc_' + b.date, 'rem_wait']
 }

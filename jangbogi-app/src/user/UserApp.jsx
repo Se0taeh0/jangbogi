@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   demo, LIVE, SLOTS, KINDS, selectableDays, dayLabel, dayLong, parseYmd, placeById, residentById, myRide, isDemoCombo,
-  reminderText, store, speak, enableVoice, hasKoreanVoice, send, onMessage, hm,
+  reminderText, reminderIds, store, speak, say, enableVoice, hasKoreanVoice, send, onMessage, hm,
 } from '../lib/core'
 import credits from '../data/credits.json'
 import { useLeaflet, emojiIcon, L } from '../lib/MapView'
@@ -17,7 +17,7 @@ const KIND_PHOTO = { market: 'choryang2', mart: 'mart_emart' }
 const Credit = ({ k, note }) => credits[k] ? <a className="credit" href={credits[k].page} target="_blank" rel="noreferrer">사진 {credits[k].artist} · {credits[k].license}{note ? ` · ${note}` : ''}</a> : null
 
 // ---- 틱톡처럼 위아래로 넘기는 전체 화면 피드
-function Feed({ items, start = 0, onIndex, renderBg, renderCaption, say }) {
+function Feed({ items, start = 0, onIndex, renderBg, renderCaption, voice }) {
   const ref = useRef(null)
   const [cur, setCur] = useState(start)
   useEffect(() => { // 처음 위치로 이동
@@ -30,7 +30,7 @@ function Feed({ items, start = 0, onIndex, renderBg, renderCaption, say }) {
     el.querySelectorAll('.slide').forEach((s) => io.observe(s))
     return () => io.disconnect()
   }, [items])
-  useEffect(() => { onIndex && onIndex(cur); say && speak(say(items[cur])) }, [cur])
+  useEffect(() => { onIndex && onIndex(cur); if (voice) { const [ids, text] = voice(items[cur]); say(ids, text) } }, [cur])
   return (
     <div className="feed" ref={ref}>
       {items.map((it, i) => (
@@ -109,12 +109,12 @@ export default function UserApp({ onLogout }) {
     if (m.to !== 'user' && !m.opened) return
     if (m.type === 'reminder' || m.opened) {
       const b = store.get('booking'); if (!b) return
-      setNotice(m.body || reminderText(b)); setStep('ticket'); speak(m.body || reminderText(b))
+      setNotice(m.body || reminderText(b)); setStep('ticket'); say(reminderIds(b), m.body || reminderText(b))
     }
   }), [])
   useEffect(() => {
-    if (step === 'home') speak(`${first} 어르신, 무엇을 도와드릴까요? 장보기를 누르세요.`)
-    if (step === 'slot') speak('오전에 가실까요, 오후에 가실까요?')
+    if (step === 'home') say(['home'], `${first} 어르신, 무엇을 도와드릴까요? 장보기를 누르세요.`)
+    if (step === 'slot') say(['slotQ'], '오전에 가실까요, 오후에 가실까요?')
   }, [step])
 
   const draft = { date: days[di], place: places[pi] && places[pi].id, slot }
@@ -125,22 +125,22 @@ export default function UserApp({ onLogout }) {
     const b = { ...draft, uid: LIVE, at: Date.now() }
     store.set('booking', b); setBooking(b); setHist([]); setStep('done')
     const p = placeById(b.place)
-    speak(`신청했어요. ${dayLong(b.date)} ${SLOTS[b.slot].label}, ${p.name}. 댁에서 기다리시면 동행자가 모시러 갑니다.`)
+    say(['done'], `신청했어요. ${dayLong(b.date)} ${SLOTS[b.slot].label}, ${p.name}. 댁에서 기다리시면 동행자가 모시러 갑니다.`)
     await send('admin', { type: 'apply', title: '새 장보기 신청', body: `${me.name} 어르신 · ${dayLabel(b.date)} ${SLOTS[b.slot].label} ${p.name}`, booking: b, uid: LIVE })
   }
 
-  function railSay() {
-    if (step === 'date') return dayLong(days[di])
-    if (step === 'place') return places[pi] && places[pi].name
-    if (step === 'kind') return '전통시장인가요, 마트인가요?'
-    if (step === 'slot') return '오전에 가실까요, 오후에 가실까요?'
-    if (step === 'confirm') return `${dayLong(draft.date)} ${SLOTS[draft.slot].label}, ${placeById(draft.place).name} 가시는 거 맞지요?`
-    if ((step === 'done' || step === 'ticket') && booking) return reminderText(booking)
-    return `${first} 어르신, 무엇을 도와드릴까요?`
+  function railSay() { // [녹음 조각, 대신 읽을 글]
+    if (step === 'date') return [['d_' + days[di]], dayLong(days[di])]
+    if (step === 'place') return [[places[pi] && 'p_' + places[pi].id], places[pi] && places[pi].name]
+    if (step === 'kind') return [['k_' + kind], '전통시장인가요, 마트인가요?']
+    if (step === 'slot') return [['slotQ'], '오전에 가실까요, 오후에 가실까요?']
+    if (step === 'confirm') return [['dc_' + draft.date, `c_${draft.slot}_${draft.place}`], `${dayLong(draft.date)} ${SLOTS[draft.slot].label}, ${placeById(draft.place).name} 가시는 거 맞지요?`]
+    if ((step === 'done' || step === 'ticket') && booking) return [reminderIds(booking), reminderText(booking)]
+    return [['home'], `${first} 어르신, 무엇을 도와드릴까요?`]
   }
   const rail = (
     <div className="rail">
-      <button onClick={() => speak(railSay())} aria-label="다시 듣기"><span>🔊</span>다시 듣기</button>
+      <button onClick={() => say(...railSay())} aria-label="다시 듣기"><span>🔊</span>다시 듣기</button>
       <a href={`tel:${PHONE}`} aria-label="전화"><span>📞</span>전화</a>
       {step !== 'home' && <button onClick={home} aria-label="처음"><span>🏡</span>처음</button>}
     </div>
@@ -166,7 +166,7 @@ export default function UserApp({ onLogout }) {
             <h1>{first} 어르신,<br />오늘도 반가워요</h1>
             <p>계단 걱정 없이, 이웃이랑 같이<br />시장 구경 가요.</p>
             <button className="pill big" onClick={() => { enableVoice(); goto('home') }}>시작하기</button>
-            <p className="tiny-note">누르면 소리로 안내해 드려요{!hasKoreanVoice() ? ' · 이 폰에 한국어 음성이 없으면 글로만 보여요' : ''}</p>
+            <p className="tiny-note">누르면 소리로 안내해 드려요</p>
             <button className="ghost" onClick={onLogout}>계정 바꾸기</button>
           </div>
         </section>
@@ -189,7 +189,7 @@ export default function UserApp({ onLogout }) {
       )}
 
       {step === 'date' && (
-        <Feed items={days} start={di} onIndex={setDi} say={(d) => `${dayLong(d)}, ${KO_NUM[days.indexOf(d)]}`}
+        <Feed items={days} start={di} onIndex={setDi} voice={(d) => [['d_' + d], `${dayLong(d)}, ${KO_NUM[days.indexOf(d)]}`]}
           renderBg={(d) => { const w = parseYmd(d).getDay(); return <div className={`paper wd${w}`}><div className="cal"><small>{parseYmd(d).getMonth() + 1}월</small><b>{parseYmd(d).getDate()}</b><span>{WD[w]}요일</span></div></div> }}
           renderCaption={(d, i) => (<>
             <p className="kicker">언제 가실까요?</p>
@@ -200,7 +200,7 @@ export default function UserApp({ onLogout }) {
       )}
 
       {step === 'kind' && (
-        <Feed items={['market', 'mart']} start={kind === 'mart' ? 1 : 0} say={(k) => `어디로 가실까요? ${KINDS[k]}`}
+        <Feed items={['market', 'mart']} start={kind === 'mart' ? 1 : 0} voice={(k) => [['k_' + k], `어디로 가실까요? ${KINDS[k]}`]}
           renderBg={(k) => <><img className="bg" src={`/img/${KIND_PHOTO[k]}.jpg`} alt="" /><Credit k={KIND_PHOTO[k]} note={k === 'mart' ? '예시 사진' : '초량시장'} /></>}
           renderCaption={(k) => (<>
             <p className="kicker">어디로 가실까요?</p>
@@ -211,7 +211,7 @@ export default function UserApp({ onLogout }) {
       )}
 
       {step === 'place' && places.length > 0 && (
-        <Feed key={kind} items={places} start={Math.min(pi, places.length - 1)} onIndex={setPi} say={(p) => p.name}
+        <Feed key={kind} items={places} start={Math.min(pi, places.length - 1)} onIndex={setPi} voice={(p) => [['p_' + p.id], p.name]}
           renderBg={(p) => PHOTO[p.id]
             ? <><img className="bg" src={`/img/${PHOTO[p.id]}.jpg`} alt={p.name} /><Credit k={PHOTO[p.id]} note={OTHER_BRANCH[p.id] ? '다른 지점 사진' : ''} /></>
             : <div className={`paper ${p.kind}`}><div className="place-art">{p.kind === 'market' ? '🏮' : '🛍️'}<b>{p.name.replace('전통시장', '')}</b></div></div>}
@@ -242,7 +242,7 @@ export default function UserApp({ onLogout }) {
             <p><b>{dayLong(draft.date)}</b><br /><b>{SLOTS[draft.slot].label}</b>({SLOTS[draft.slot].range})에<br /><b>{placeById(draft.place).name}</b> 가시는 거 맞지요?</p>
             <p className="sign">— 동행자 드림</p>
           </div>
-          <SpeakOnce text={`${dayLong(draft.date)} ${SLOTS[draft.slot].label}, ${placeById(draft.place).name} 가시는 거 맞지요?`} />
+          <SpeakOnce ids={['dc_' + draft.date, `c_${draft.slot}_${draft.place}`]} text={`${dayLong(draft.date)} ${SLOTS[draft.slot].label}, ${placeById(draft.place).name} 가시는 거 맞지요?`} />
           <button className="pill big" onClick={confirm}>네, 신청할게요</button>
           <button className="ghost dark" onClick={back}>아니요, 다시 고를게요</button>
         </section>
@@ -261,4 +261,4 @@ export default function UserApp({ onLogout }) {
   )
 }
 
-function SpeakOnce({ text }) { useEffect(() => { speak(text) }, [text]); return null }
+function SpeakOnce({ ids, text }) { useEffect(() => { say(ids, text) }, [text]); return null }
