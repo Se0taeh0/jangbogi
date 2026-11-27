@@ -1,25 +1,46 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  demo, LIVE, SLOTS, KINDS, selectableDays, dayLabel, dayLong, placeById, residentById, myRide, isDemoCombo,
+  demo, LIVE, SLOTS, KINDS, selectableDays, dayLabel, dayLong, parseYmd, placeById, residentById, myRide, isDemoCombo,
   reminderText, store, speak, enableVoice, hasKoreanVoice, send, onMessage, hm,
 } from '../lib/core'
+import credits from '../data/credits.json'
 import { useLeaflet, emojiIcon, L } from '../lib/MapView'
 
 const PHONE = '051-000-0000' // 시연용 담당 기관 번호(가상)
+const WD = ['일', '월', '화', '수', '목', '금', '토']
+const KO_NUM = ['오늘', '내일', '모레', '사흘 뒤', '나흘 뒤', '닷새 뒤', '엿새 뒤', '이레 뒤']
 
-function Swiper({ items, index, setIndex, render, sayOf }) {
-  const start = useRef(null)
-  const go = (d) => setIndex((i) => Math.min(items.length - 1, Math.max(0, i + d)))
-  useEffect(() => { speak(sayOf(items[index])) }, [index])
+// 장소별 사진 (위키미디어 공용, 출처 표기). 사진 없는 곳은 따뜻한 그림 카드
+const PHOTO = { busanjin: 'busanjin', choryang: 'choryang', emart: 'mart_emart', homeplus: 'mart_homeplus' }
+const OTHER_BRANCH = { emart: true, homeplus: true } // 같은 브랜드 다른 지점 사진
+const KIND_PHOTO = { market: 'choryang2', mart: 'mart_emart' }
+const Credit = ({ k, note }) => credits[k] ? <a className="credit" href={credits[k].page} target="_blank" rel="noreferrer">사진 {credits[k].artist} · {credits[k].license}{note ? ` · ${note}` : ''}</a> : null
+
+// ---- 틱톡처럼 위아래로 넘기는 전체 화면 피드
+function Feed({ items, start = 0, onIndex, renderBg, renderCaption, say }) {
+  const ref = useRef(null)
+  const [cur, setCur] = useState(start)
+  useEffect(() => { // 처음 위치로 이동
+    const el = ref.current; if (!el) return
+    el.scrollTo({ top: start * el.clientHeight, behavior: 'instant' })
+  }, [])
+  useEffect(() => {
+    const el = ref.current; if (!el) return
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && e.intersectionRatio > 0.6) setCur(Number(e.target.dataset.i)) }), { root: el, threshold: [0.6] })
+    el.querySelectorAll('.slide').forEach((s) => io.observe(s))
+    return () => io.disconnect()
+  }, [items])
+  useEffect(() => { onIndex && onIndex(cur); say && speak(say(items[cur])) }, [cur])
   return (
-    <div className="swiper"
-      onTouchStart={(e) => { start.current = e.touches[0].clientY }}
-      onTouchEnd={(e) => { if (start.current == null) return; const dy = e.changedTouches[0].clientY - start.current; if (Math.abs(dy) > 40) go(dy < 0 ? 1 : -1); start.current = null }}
-      onWheel={(e) => { if (Math.abs(e.deltaY) > 30) go(e.deltaY > 0 ? 1 : -1) }}>
-      <button className="nav up" disabled={index === 0} onClick={() => go(-1)} aria-label="이전">▲</button>
-      <div className="card big" key={index}>{render(items[index])}</div>
-      <button className="nav down" disabled={index === items.length - 1} onClick={() => go(1)} aria-label="다음">▼</button>
-      <div className="dots">{index + 1} / {items.length} · 위아래로 넘겨 보세요</div>
+    <div className="feed" ref={ref}>
+      {items.map((it, i) => (
+        <section className="slide" data-i={i} key={i}>
+          {renderBg(it, i)}
+          <div className="shade" />
+          <div className="caption">{renderCaption(it, i)}</div>
+        </section>
+      ))}
+      {cur < items.length - 1 && <div className="hint">위로 밀면 다음 ▲</div>}
     </div>
   )
 }
@@ -30,28 +51,38 @@ function BoardMap({ uid }) {
   useEffect(() => {
     const m = mapRef.current; if (!m) return
     const g = L.layerGroup().addTo(m)
-    L.marker(r.home, { icon: emojiIcon('🏠', { size: 40, bg: '#fff3bf', border: '#e67700' }) }).addTo(g).bindTooltip('우리 집', { permanent: true, direction: 'top', offset: [0, -18] })
-    L.marker(r.board, { icon: emojiIcon('🚐', { size: 40, bg: '#d3f9d8', border: '#2b8a3e' }) }).addTo(g).bindTooltip('차가 서는 곳', { permanent: true, direction: 'bottom', offset: [0, 18] })
-    L.polyline([r.home, r.board], { color: '#2b8a3e', weight: 5, dashArray: '8 8' }).addTo(g)
-    m.fitBounds(L.latLngBounds([r.home, r.board]).pad(0.8), { maxZoom: 18 })
+    L.marker(r.home, { icon: emojiIcon('🏠', { size: 42, bg: '#fff7e6', border: '#c4551e' }) }).addTo(g).bindTooltip('우리 집', { permanent: true, direction: 'top', offset: [0, -20], className: 'tip' })
+    L.marker(r.board, { icon: emojiIcon('🚐', { size: 42, bg: '#eef6ee', border: '#4f7a55' }) }).addTo(g).bindTooltip('차가 서는 곳', { permanent: true, direction: 'bottom', offset: [0, 20], className: 'tip' })
+    L.polyline([r.home, r.board], { color: '#c4551e', weight: 5, dashArray: '2 10', lineCap: 'round' }).addTo(g)
+    m.fitBounds(L.latLngBounds([r.home, r.board]).pad(0.9), { maxZoom: 18 })
     return () => g.remove()
   }, [uid])
-  return <div ref={ref} className="map small" />
+  return <div ref={ref} className="ticket-map" />
 }
 
-function RideInfo({ booking }) {
+function Ticket({ booking, fresh }) {
   const r = residentById(LIVE); const p = placeById(booking.place)
   const ride = isDemoCombo(booking) ? myRide(LIVE) : null
+  const total = isDemoCombo(booking) ? demo.after.reduce((s, c) => s + c.order.length, 0) : 1
   return (
-    <div className="ride">
+    <div className="ticket">
+      {fresh && <div className="stamp">신청 완료</div>}
       <BoardMap uid={LIVE} />
-      <ul className="facts">
-        <li>📅 <b>{dayLong(booking.date)} {SLOTS[booking.slot].label}</b> · {p.name}</li>
-        <li>🚶 차가 서는 곳까지 <b>{r.walkM}m</b> (걸어서 약 {r.walkMin}분) · {r.boardRoad}</li>
-        <li>🙋 <b>집에서 기다리세요.</b> 동행자가 집 앞까지 모시러 갑니다.</li>
-        {ride ? <li>⏰ <b>{hm(ride.pickup.carArrive)}쯤</b> 모시러 가요 · <span className="chip" style={{ background: ride.color }}>{ride.car}호차</span></li>
-          : <li>⏳ 배차 대기 중이에요. 정해지면 알려 드릴게요.</li>}
-      </ul>
+      <div className="ticket-body">
+        <div className="t-date">{dayLong(booking.date)} <b>{SLOTS[booking.slot].label}</b></div>
+        <div className="t-place">{p.name}</div>
+        <div className="perf" />
+        {ride ? (
+          <div className="t-grid">
+            <div><small>모시러 가는 시간</small><b>{hm(ride.pickup.carArrive)}쯤</b></div>
+            <div><small>타실 차</small><b style={{ color: ride.color }}>{ride.car}호차</b></div>
+            <div><small>차가 서는 곳</small><b>{r.boardRoad}</b></div>
+            <div><small>같은 차 이웃</small><b>{ride.size - 1}분</b></div>
+          </div>
+        ) : <p className="t-wait">아직 같은 시간 신청한 이웃이 없어요.<br />차가 정해지면 바로 알려 드릴게요.</p>}
+        <p className="t-warm">🙋 <b>댁에서 편히 기다리세요.</b><br />동행자가 집 앞까지 모시러 갑니다. 차까지 {r.walkM}m, 천천히 걸어 {r.walkMin}분이에요.</p>
+        {ride && <p className="t-small">같은 시간 {p.name} 가시는 분 {total}명 · 돌아올 땐 집 앞까지 모셔다 드려요</p>}
+      </div>
     </div>
   )
 }
@@ -61,16 +92,18 @@ export default function UserApp({ onLogout }) {
   const [step, setStep] = useState(() => (new URLSearchParams(location.search).get('view') === 'ticket' && store.get('booking') ? 'ticket' : 'start'))
   const [booking, setBooking] = useState(() => store.get('booking'))
   const [di, setDi] = useState(() => Math.max(0, days.indexOf(demo.demo.date)))
-  const [kind, setKind] = useState(null)
+  const [kind, setKind] = useState('market')
   const [pi, setPi] = useState(0)
   const [slot, setSlot] = useState(demo.demo.slot)
   const [notice, setNotice] = useState(null)
   const [hist, setHist] = useState([])
   const places = demo.places.filter((p) => p.kind === kind)
   const me = residentById(LIVE)
+  const first = me.name.slice(1) // "순자"
 
   const goto = (s) => { setHist((h) => [...h, step]); setStep(s) }
   const back = () => setHist((h) => { const p = h[h.length - 1]; if (p) setStep(p); return h.slice(0, -1) })
+  const home = () => { setHist([]); setStep('home') }
 
   useEffect(() => onMessage((m) => {
     if (m.to !== 'user' && !m.opened) return
@@ -79,124 +112,151 @@ export default function UserApp({ onLogout }) {
       setNotice(m.body || reminderText(b)); setStep('ticket'); speak(m.body || reminderText(b))
     }
   }), [])
-
   useEffect(() => {
-    if (step === 'home') speak('무엇을 도와드릴까요? 장보기를 누르세요.')
-    if (step === 'kind') speak('어디로 가실까요? 전통시장인가요, 마트인가요?')
+    if (step === 'home') speak(`${first} 어르신, 무엇을 도와드릴까요? 장보기를 누르세요.`)
     if (step === 'slot') speak('오전에 가실까요, 오후에 가실까요?')
   }, [step])
 
   const draft = { date: days[di], place: places[pi] && places[pi].id, slot }
-  const neighbors = isDemoCombo(booking) ? demo.after.reduce((s, c) => s + c.order.length, 0) - 1 : 0
+  const STEPS = ['date', 'kind', 'place', 'slot', 'confirm']
+  const si = STEPS.indexOf(step)
 
   async function confirm() {
     const b = { ...draft, uid: LIVE, at: Date.now() }
-    store.set('booking', b); setBooking(b); goto('done')
+    store.set('booking', b); setBooking(b); setHist([]); setStep('done')
     const p = placeById(b.place)
-    speak(`신청했어요. ${dayLong(b.date)} ${SLOTS[b.slot].label}, ${p.name}. 집에서 기다리시면 동행자가 모시러 갑니다.`)
+    speak(`신청했어요. ${dayLong(b.date)} ${SLOTS[b.slot].label}, ${p.name}. 댁에서 기다리시면 동행자가 모시러 갑니다.`)
     await send('admin', { type: 'apply', title: '새 장보기 신청', body: `${me.name} 어르신 · ${dayLabel(b.date)} ${SLOTS[b.slot].label} ${p.name}`, booking: b, uid: LIVE })
   }
 
-  return (
-    <div className="user">
-      <header className="top">
-        {hist.length > 0 && step !== 'done' ? <button className="back" onClick={back}>← 앞으로</button> : <span />}
-        <b>같이 장보러 가요</b>
-        <a className="call" href={`tel:${PHONE}`}>📞 전화</a>
-      </header>
+  function railSay() {
+    if (step === 'date') return dayLong(days[di])
+    if (step === 'place') return places[pi] && places[pi].name
+    if (step === 'kind') return '전통시장인가요, 마트인가요?'
+    if (step === 'slot') return '오전에 가실까요, 오후에 가실까요?'
+    if (step === 'confirm') return `${dayLong(draft.date)} ${SLOTS[draft.slot].label}, ${placeById(draft.place).name} 가시는 거 맞지요?`
+    if ((step === 'done' || step === 'ticket') && booking) return reminderText(booking)
+    return `${first} 어르신, 무엇을 도와드릴까요?`
+  }
+  const rail = (
+    <div className="rail">
+      <button onClick={() => speak(railSay())} aria-label="다시 듣기"><span>🔊</span>다시 듣기</button>
+      <a href={`tel:${PHONE}`} aria-label="전화"><span>📞</span>전화</a>
+      {step !== 'home' && <button onClick={home} aria-label="처음"><span>🏡</span>처음</button>}
+    </div>
+  )
 
-      {notice && (
-        <div className="notice" onClick={() => setNotice(null)}>🔔 {notice}<small>눌러서 닫기</small></div>
+  return (
+    <div className="phone">
+      {si >= 0 && (
+        <div className="topbar">
+          <button className="chip-back" onClick={back}>‹ 앞으로</button>
+          <div className="progress">{STEPS.slice(0, 4).map((s, i) => <i key={s} className={i <= Math.min(si, 3) ? 'on' : ''} />)}</div>
+        </div>
       )}
+      {notice && <div className="toast" onClick={() => setNotice(null)}><b>🔔 장보기 안내</b>{notice}<small>눌러서 닫기</small></div>}
 
       {step === 'start' && (
-        <main className="center">
-          <div className="hero">🛒👵🚐</div>
-          <h1>같이 장보러 가요</h1>
-          <p className="lead">{me.name} 어르신, 안녕하세요</p>
-          <button className="btn primary huge" onClick={() => { enableVoice(); goto('home') }}>시작하기</button>
-          <p className="muted">누르면 소리로 안내해 드려요{!hasKoreanVoice() ? ' (이 폰에 한국어 음성이 없으면 글로만 보여요)' : ''}</p>
-          <button className="link" onClick={onLogout}>계정 바꾸기</button>
-        </main>
+        <section className="cover">
+          <img src="/img/stairs.jpg" alt="부산 동구 168계단" />
+          <div className="shade strong" />
+          <Credit k="stairs" />
+          <div className="cover-text">
+            <p className="kicker">동구 산복도로 · 같이 장보러 가요</p>
+            <h1>{first} 어르신,<br />오늘도 반가워요</h1>
+            <p>계단 걱정 없이, 이웃이랑 같이<br />시장 구경 가요.</p>
+            <button className="pill big" onClick={() => { enableVoice(); goto('home') }}>시작하기</button>
+            <p className="tiny-note">누르면 소리로 안내해 드려요{!hasKoreanVoice() ? ' · 이 폰에 한국어 음성이 없으면 글로만 보여요' : ''}</p>
+            <button className="ghost" onClick={onLogout}>계정 바꾸기</button>
+          </div>
+        </section>
       )}
 
       {step === 'home' && (
-        <main className="stack">
-          <button className="btn tile shop" onClick={() => goto('date')}>🛒<span>장보기</span><small>이웃과 같이 시장 가기</small></button>
-          <button className="btn tile sos" disabled>🚨<span>위급상황 신고</span><small>준비 중</small></button>
-          <button className="btn tile etc" disabled>➕<span>준비 중</span><small>세 번째 기능</small></button>
-          {booking && <button className="btn" onClick={() => goto('ticket')}>📋 내 신청 보기</button>}
-        </main>
+        <section className="home">
+          <p className="hello">{first} 어르신,<br /><b>무엇을 도와드릴까요?</b></p>
+          <button className="tile-photo" onClick={() => goto('date')}>
+            <img src="/img/choryang2.jpg" alt="" /><div className="shade" />
+            <div className="tile-cap"><span className="big-emoji">🛒</span><b>장보기</b><small>이웃이랑 같이 시장 가기</small></div>
+          </button>
+          <div className="tile-row">
+            <button className="tile-soft sos" disabled><span>🚨</span><b>위급할 때</b><small>준비 중</small></button>
+            <button className="tile-soft" disabled><span>🌱</span><b>준비 중</b><small>세 번째 기능</small></button>
+          </div>
+          {booking && <button className="pill outline" onClick={() => goto('ticket')}>📋 내 장보기 표 보기</button>}
+          <Credit k="choryang2" />
+        </section>
       )}
 
       {step === 'date' && (
-        <main>
-          <h2 className="q">언제 가실까요?</h2>
-          <Swiper items={days} index={di} setIndex={setDi} sayOf={(d) => dayLong(d)}
-            render={(d) => <><div className="emoji">📅</div><div className="title">{dayLabel(d)}</div><div className="sub">{d === days[0] ? '오늘' : `${days.indexOf(d)}일 뒤`}</div></>} />
-          <button className="btn primary huge" onClick={() => goto('kind')}>이 날로</button>
-        </main>
+        <Feed items={days} start={di} onIndex={setDi} say={(d) => `${dayLong(d)}, ${KO_NUM[days.indexOf(d)]}`}
+          renderBg={(d) => { const w = parseYmd(d).getDay(); return <div className={`paper wd${w}`}><div className="cal"><small>{parseYmd(d).getMonth() + 1}월</small><b>{parseYmd(d).getDate()}</b><span>{WD[w]}요일</span></div></div> }}
+          renderCaption={(d, i) => (<>
+            <p className="kicker">언제 가실까요?</p>
+            <h2>{dayLabel(d)}</h2>
+            <p className="sub">{KO_NUM[i]}{d === demo.demo.date ? ' · 이웃 17분이 이날 가세요' : ''}</p>
+            <button className="pill" onClick={() => { setDi(i); goto('kind') }}>이 날로 할게요</button>
+          </>)} />
       )}
 
       {step === 'kind' && (
-        <main className="stack">
-          <h2 className="q">어디로 가실까요?</h2>
-          {Object.entries(KINDS).map(([k, label]) => (
-            <button key={k} className="btn tile" onClick={() => { setKind(k); const list = demo.places.filter((p) => p.kind === k); setPi(Math.max(0, list.findIndex((p) => p.id === demo.demo.place))); goto('place') }}>
-              {k === 'market' ? '🏮' : '🏬'}<span>{label}</span><small>{demo.places.filter((p) => p.kind === k).length}곳</small>
-            </button>
-          ))}
-        </main>
+        <Feed items={['market', 'mart']} start={kind === 'mart' ? 1 : 0} say={(k) => `어디로 가실까요? ${KINDS[k]}`}
+          renderBg={(k) => <><img className="bg" src={`/img/${KIND_PHOTO[k]}.jpg`} alt="" /><Credit k={KIND_PHOTO[k]} note={k === 'mart' ? '예시 사진' : '초량시장'} /></>}
+          renderCaption={(k) => (<>
+            <p className="kicker">어디로 가실까요?</p>
+            <h2>{KINDS[k]}</h2>
+            <p className="sub">{k === 'market' ? '사람 구경, 단골 가게 · ' : '큰 마트 · '}{demo.places.filter((p) => p.kind === k).length}곳</p>
+            <button className="pill" onClick={() => { setKind(k); const list = demo.places.filter((p) => p.kind === k); setPi(Math.max(0, list.findIndex((p) => p.id === demo.demo.place))); goto('place') }}>{KINDS[k]} 갈래요</button>
+          </>)} />
       )}
 
       {step === 'place' && places.length > 0 && (
-        <main>
-          <h2 className="q">{KINDS[kind]} 고르기</h2>
-          <Swiper items={places} index={Math.min(pi, places.length - 1)} setIndex={setPi} sayOf={(p) => p.name}
-            render={(p) => <><div className="emoji">{p.kind === 'market' ? '🏮' : '🏬'}</div><div className="title">{p.name}</div><div className="sub">{p.addr}</div></>} />
-          <button className="btn primary huge" onClick={() => goto('slot')}>이걸로</button>
-        </main>
+        <Feed key={kind} items={places} start={Math.min(pi, places.length - 1)} onIndex={setPi} say={(p) => p.name}
+          renderBg={(p) => PHOTO[p.id]
+            ? <><img className="bg" src={`/img/${PHOTO[p.id]}.jpg`} alt={p.name} /><Credit k={PHOTO[p.id]} note={OTHER_BRANCH[p.id] ? '다른 지점 사진' : ''} /></>
+            : <div className={`paper ${p.kind}`}><div className="place-art">{p.kind === 'market' ? '🏮' : '🛍️'}<b>{p.name.replace('전통시장', '')}</b></div></div>}
+          renderCaption={(p, i) => (<>
+            <p className="kicker">{KINDS[kind]} 고르기</p>
+            <h2>{p.name}</h2>
+            <p className="sub">{p.addr}{p.id === demo.demo.place ? ' · 동네 분들이 제일 많이 가요' : ''}</p>
+            <button className="pill" onClick={() => { setPi(i); goto('slot') }}>여기로 갈게요</button>
+          </>)} />
       )}
 
       {step === 'slot' && (
-        <main className="stack">
-          <h2 className="q">몇 시에 가실까요?</h2>
+        <section className="slots">
+          <p className="kicker dark">몇 시에 가실까요?</p>
           {Object.entries(SLOTS).map(([k, s]) => (
-            <button key={k} className={`btn tile ${slot === k ? 'sel' : ''}`} onClick={() => { setSlot(k); goto('confirm') }}>
-              {k === 'am' ? '🌅' : '🌇'}<span>{s.label}</span><small>{s.range}</small>
+            <button key={k} className={`slot ${k}`} onClick={() => { setSlot(k); goto('confirm') }}>
+              <span>{k === 'am' ? '🌤️' : '🌇'}</span><b>{s.label}</b><small>{s.range}</small>
             </button>
           ))}
-        </main>
+        </section>
       )}
 
       {step === 'confirm' && (
-        <main className="center">
-          <h2 className="q">이렇게 신청할까요?</h2>
-          <div className="card big confirm">
-            <div className="title">{dayLong(draft.date)}</div>
-            <div className="title">{SLOTS[draft.slot].label} ({SLOTS[draft.slot].range})</div>
-            <div className="title">{placeById(draft.place).name}</div>
+        <section className="confirm">
+          <p className="kicker dark">이렇게 신청할까요?</p>
+          <div className="letter">
+            <p>{first} 어르신,</p>
+            <p><b>{dayLong(draft.date)}</b><br /><b>{SLOTS[draft.slot].label}</b>({SLOTS[draft.slot].range})에<br /><b>{placeById(draft.place).name}</b> 가시는 거 맞지요?</p>
+            <p className="sign">— 동행자 드림</p>
           </div>
           <SpeakOnce text={`${dayLong(draft.date)} ${SLOTS[draft.slot].label}, ${placeById(draft.place).name} 가시는 거 맞지요?`} />
-          <button className="btn primary huge" onClick={confirm}>네, 신청할게요</button>
-          <button className="btn" onClick={back}>아니요, 다시 고를게요</button>
-        </main>
+          <button className="pill big" onClick={confirm}>네, 신청할게요</button>
+          <button className="ghost dark" onClick={back}>아니요, 다시 고를게요</button>
+        </section>
       )}
 
       {(step === 'done' || step === 'ticket') && booking && (
-        <main>
-          {step === 'done' && <div className="ok">✅ 신청했어요!<br /><small>{neighbors > 0
-            ? <>같은 차 이웃 <b>{(myRide(LIVE)?.size || 1) - 1}명</b> · 같은 시간 {placeById(booking.place).name} <b>{neighbors}명</b></>
-            : <>아직 같은 시간 신청한 이웃이 없어요 (배차 대기)</>}</small></div>}
-          {step === 'ticket' && <h2 className="q">내 신청</h2>}
-          <h3 className="sub2">여기서 타세요</h3>
-          <RideInfo booking={booking} />
-          <div className="row">
-            <button className="btn" onClick={() => speak(reminderText(booking))}>🔊 다시 듣기</button>
-            <button className="btn" onClick={() => { setHist([]); setStep('home') }}>처음으로</button>
-          </div>
-        </main>
+        <section className="done">
+          <p className="kicker dark">{step === 'done' ? '신청했어요! 여기서 타세요' : '내 장보기 표'}</p>
+          <Ticket booking={booking} fresh={step === 'done'} />
+          <button className="pill outline" onClick={home}>처음으로</button>
+        </section>
       )}
+
+      {step !== 'start' && rail}
     </div>
   )
 }
