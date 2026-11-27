@@ -51,7 +51,7 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .phone:has(.home, .dates, .kinds, .places, .slots, .confirm, .done) .progress i { background: var(--line); box-shadow: none; }
 .phone:has(.dates, .kinds, .places, .slots, .confirm, .done) .progress i.on { background: var(--gam); }
 .phone:has(.dates, .kinds, .places, .slots, .confirm, .done) .chip-back { background: #fff; color: var(--ink); border: 2px solid var(--line); }
-.confirm { display: flex; flex-direction: column; justify-content: center; }
+.confirm, .thanks { display: flex; flex-direction: column; justify-content: center; }
 
 /* 사진 위 그늘 */
 .cover img, .tile-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -134,7 +134,7 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .dates .pill { flex: none; margin-top: 6px; }
 
 /* 시간대 */
-.slots, .confirm, .done { height: 100%; overflow-y: auto; padding: 74px 16px 24px; }
+.slots, .confirm, .done, .thanks { height: 100%; overflow-y: auto; padding: 74px 16px 24px; }
 .slots { display: flex; flex-direction: column; gap: 14px; }
 .slot { flex: 1; border: 0; border-radius: 28px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: 22px; color: var(--ink); box-shadow: 0 8px 0 rgba(59,42,32,.12); text-align: left; min-height: 0; }
 .slot span { font-size: 64px; } .slot b { font-family: var(--head); font-size: 46px; } .slot small { font-size: 21px; }
@@ -147,6 +147,9 @@ button { font: inherit; cursor: pointer; color: inherit; }
   background-image: repeating-linear-gradient(180deg, transparent 0 36px, rgba(196,85,30,.13) 36px 37px); }
 .letter p { margin: 0 0 8px; } .letter b { font-family: var(--head); font-size: 26px; color: var(--gam-d); }
 .letter .sign { text-align: right; color: var(--muted); font-size: 18px; }
+/* 감사 편지: 같은 손편지 종이, 감사 인사를 크게 */
+.thanks .letter { word-break: keep-all; }
+.thanks .letter b { font-size: 32px; line-height: 1.3; }
 
 /* 완료: 장보기 표(승차권) */
 .ticket { position: relative; background: #fffdf7; border-radius: 26px; overflow: hidden; box-shadow: 0 14px 30px rgba(59,42,32,.16); }
@@ -168,6 +171,8 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .toast { position: absolute; z-index: 30; left: 12px; right: 12px; top: 12px; background: #fffaf0; border-radius: 18px; padding: 14px 16px; box-shadow: 0 12px 30px rgba(59,42,32,.3); font-size: 18px; line-height: 1.5; animation: drop .35s ease-out; border: 2px solid var(--yellow); }
 .toast b { display: block; color: var(--gam-d); } .toast small { display: block; color: var(--muted); font-size: 13px; margin-top: 4px; }
 @keyframes drop { from { transform: translateY(-30px); opacity: 0; } }
+/* 누르면 편지가 열리는 알림(감사 편지)은 버튼 */
+button.toast { display: block; width: calc(100% - 24px); min-height: 48px; text-align: left; color: var(--ink); word-break: keep-all; }
 
 @media (prefers-reduced-motion: reduce) { .stamp, .toast { animation: none; } }
 
@@ -201,6 +206,10 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .phase { text-align: center; font-size: 18px; font-weight: 700; color: var(--gam-d); margin: 0 0 8px; }
 .panel input[type=range] { width: 100%; margin: 10px 0; accent-color: var(--gam); }
 .row { display: flex; gap: 10px; } .row .btn { flex: 1; }
+.row.speed { margin-top: 10px; }
+.btn.toggle[aria-pressed="true"] { background: #fff1e4; border-color: var(--gam); color: var(--gam-d); box-shadow: 0 0 0 3px rgba(232,116,59,.25); }
+.btn.toggle[aria-pressed="true"]::after { content: ' 켜짐'; font-weight: 500; }
+.sim-sent { margin: 4px 0 8px; padding: 8px 10px; border-radius: 10px; background: #eef4ea; border: 2px solid var(--ssuk); font-size: 14px; }
 .bars { list-style: none; padding: 0; } .bars li { display: flex; align-items: center; gap: 6px; font-size: 13px; margin: 3px 0; }
 .bars li span { width: 150px; } .bars i { height: 10px; background: var(--gam); border-radius: 4px; display: inline-block; }
 @media (max-width: 800px) { .split { grid-template-columns: 1fr; grid-template-rows: 55vh auto; } }

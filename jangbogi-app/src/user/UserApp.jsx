@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   demo, LIVE, SLOTS, KINDS, selectableDays, dayLabel, dayLong, parseYmd, placeById, residentById, myRide, isDemoCombo,
-  reminderText, reminderIds, store, speak, say, enableVoice, hasKoreanVoice, send, onMessage, hm,
+  reminderText, reminderIds, store, speak, say, enableVoice, hasKoreanVoice, send, onMessage, hm, THANKS, isThanks,
 } from '../lib/core'
 import credits from '../data/credits.json'
 import { useMap, emojiIcon } from '../lib/MapView'
@@ -67,13 +67,17 @@ function Ticket({ booking, fresh }) {
 
 export default function UserApp({ onLogout }) {
   const days = useMemo(selectableDays, [])
-  const [step, setStep] = useState(() => (new URLSearchParams(location.search).get('view') === 'ticket' && store.get('booking') ? 'ticket' : 'start'))
+  const [step, setStep] = useState(() => {
+    const view = new URLSearchParams(location.search).get('view')
+    if (view === 'thanks') return 'thanks' // 감사 알림을 눌러 새로 열렸을 때
+    return view === 'ticket' && store.get('booking') ? 'ticket' : 'start'
+  })
   const [booking, setBooking] = useState(() => store.get('booking'))
   const [di, setDi] = useState(() => Math.max(0, days.indexOf(demo.demo.date)))
   const [kind, setKind] = useState('market')
   const [pi, setPi] = useState(0)
   const [slot, setSlot] = useState(demo.demo.slot)
-  const [notice, setNotice] = useState(null)
+  const [notice, setNotice] = useState(null) // { type: 'reminder' | 'thanks', text }
   const [hist, setHist] = useState([])
   const places = demo.places.filter((p) => p.kind === kind)
   const me = residentById(LIVE)
@@ -84,12 +88,34 @@ export default function UserApp({ onLogout }) {
   const goto = (s) => { setHist((h) => [...h, step]); setStep(s) }
   const back = () => setHist((h) => { const p = h[h.length - 1]; if (p) setStep(p); return h.slice(0, -1) })
   const home = () => { setHist([]); setStep('home') }
+  const openThanks = () => { setNotice(null); setHist([]); setStep('thanks') }
+  // 운행이 끝나 감사 알림이 오면 내 예약을 지워 신청 전 상태로 (저장: localStorage 'hs4.booking' + booking 상태). 예약이 없어도 그대로 지나감
+  const clearBooking = () => {
+    try { store.del('booking') } catch { /* 저장소를 못 써도 화면은 비움 */ }
+    setBooking(null)
+    setStep((s) => (s === 'ticket' || s === 'done' ? 'home' : s)) // 표를 보고 있었다면 빈 화면이 되지 않게 첫 화면으로
+  }
+  useEffect(() => { // 앱이 닫혀 있다가 알림을 눌러 /?view=thanks 로 열린 경우
+    const q = new URLSearchParams(location.search)
+    if (q.get('view') !== 'thanks') return
+    clearBooking()
+    // 주소에서 view=thanks 를 떼어, 나중에 새로 신청한 뒤 새로 고침해도 그 예약이 또 지워지지 않게
+    q.delete('view'); const rest = q.toString()
+    try { history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '')) } catch { /* 무시 */ }
+  }, [])
+  const closeThanks = () => { setNotice((n) => (n && n.type === 'thanks' ? null : n)); home() } // 편지를 보는 동안 또 온 감사 배너는 같이 닫음
+  const thanksText = `${first} 어르신, 오늘도 이용해 주셔서 감사합니다. 다음에도 이웃분들과 함께 모시러 가겠습니다. 늘 건강하세요. 동행자 드림.`
 
   useEffect(() => onMessage((m) => {
     if (m.to !== 'user' && !m.opened) return
+    if (isThanks(m)) { // 감사 알림: 예약을 지우고, 알림을 눌러 들어왔으면 바로 편지, 화면을 보고 있었으면 배너(누르면 편지)
+      clearBooking()
+      if (m.opened) openThanks(); else setNotice({ type: 'thanks', text: m.body || THANKS.body })
+      return
+    }
     if (m.type === 'reminder' || m.opened) {
       const b = store.get('booking'); if (!b) return
-      setNotice(m.body || reminderText(b)); setStep('ticket'); say(reminderIds(b), m.body || reminderText(b))
+      setNotice({ type: 'reminder', text: m.body || reminderText(b) }); setStep('ticket'); say(reminderIds(b), m.body || reminderText(b))
     }
   }), [])
   useEffect(() => {
@@ -98,6 +124,7 @@ export default function UserApp({ onLogout }) {
     if (step === 'kind') say(['k_market', 'k_mart'], '어디로 가실까요? 전통시장인가요, 마트인가요?')
     if (step === 'place') say(...placeSay)
     if (step === 'slot') say(['slotQ'], '오전에 가실까요, 오후에 가실까요?')
+    if (step === 'thanks') say([], thanksText) // 녹음이 없어 브라우저 음성으로 읽음(소리를 켠 뒤에만)
   }, [step])
 
   const draft = { date: days[di], place: places[pi] && places[pi].id, slot }
@@ -119,6 +146,7 @@ export default function UserApp({ onLogout }) {
     if (step === 'slot') return [['slotQ'], '오전에 가실까요, 오후에 가실까요?']
     if (step === 'confirm') return [['dc_' + draft.date, `c_${draft.slot}_${draft.place}`], `${dayLong(draft.date)} ${SLOTS[draft.slot].label}, ${placeById(draft.place).name} 가시는 거 맞지요?`]
     if ((step === 'done' || step === 'ticket') && booking) return [reminderIds(booking), reminderText(booking)]
+    if (step === 'thanks') return [[], thanksText]
     return [['home'], `${first} 어르신, 무엇을 도와드릴까요?`]
   }
   const rail = (
@@ -136,7 +164,8 @@ export default function UserApp({ onLogout }) {
           <div className="progress">{STEPS.slice(0, 4).map((s, i) => <i key={s} className={i <= Math.min(si, 3) ? 'on' : ''} />)}</div>
         </div>
       )}
-      {notice && <div className="toast" onClick={() => setNotice(null)}><b>🔔 장보기 안내</b>{notice}<small>눌러서 닫기</small></div>}
+      {notice && notice.type === 'thanks' && step !== 'thanks' && <button className="toast" onClick={openThanks}><b>💌 감사 편지가 왔어요</b>{notice.text}</button>}
+      {notice && notice.type !== 'thanks' && <div className="toast" onClick={() => setNotice(null)}><b>🔔 장보기 안내</b>{notice.text}<small>눌러서 닫기</small></div>}
 
       {step === 'start' && (
         <section className="cover">
@@ -275,6 +304,19 @@ export default function UserApp({ onLogout }) {
           <p className="kicker dark">{step === 'done' ? '신청했어요! 여기서 타세요' : '내 장보기 표'}</p>
           <Ticket booking={booking} fresh={step === 'done'} />
           <button className="pill outline" onClick={home}>처음으로</button>
+        </section>
+      )}
+
+      {step === 'thanks' && ( // 운행이 끝나고 온 감사 편지 (감사 알림을 누르면 열림)
+        <section className="thanks">
+          <p className="kicker dark">동행자가 보낸 편지</p>
+          <div className="letter">
+            <p>{first} 어르신,</p>
+            <p>오늘도<br /><b>이용해 주셔서<br />감사합니다.</b></p>
+            <p>다음에도 이웃분들과 함께<br />모시러 가겠습니다.<br />늘 건강하세요.</p>
+            <p className="sign">— 동행자 드림</p>
+          </div>
+          <button className="pill big" onClick={closeThanks}>편지 닫기</button>
         </section>
       )}
 
