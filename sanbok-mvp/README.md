@@ -110,7 +110,8 @@ data/facilities.json      실제 시설 자료 (다른 작업에서 작성; 이 
 | [Uvicorn](https://www.uvicorn.org/) | 서버 실행 | BSD-3-Clause |
 | [routing.openstreetmap.de](https://routing.openstreetmap.de/) (OSRM) | 보행 경로 | OSRM 은 BSD-2-Clause. FOSSGIS 가 운영하는 공개 서버이며 [서버 이용 정책](https://fossgis.de/arbeitsgruppen/osm-server/nutzungsbedingungen/)을 따라야 함(대량 호출 금지). 이 앱은 자세히 보기를 열 때 한 번만 묻고 결과를 기억합니다 |
 | Python 표준 라이브러리 `sqlite3` | 기록 저장 | PSF License (SQLite 자체는 퍼블릭 도메인) |
-| [Noto Sans KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR) (Google Fonts CDN) | 화면 글꼴 | SIL Open Font License 1.1 |
-| [Chakra Petch](https://fonts.google.com/specimen/Chakra+Petch) (Google Fonts CDN) | 머리말 영문 글꼴 | SIL Open Font License 1.1 |
+| [Noto Sans KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR) (Google Fonts CDN) | 한글 대체 글꼴 (기기 글꼴 다음 순서) | SIL Open Font License 1.1 |
+| [Grand Hotel](https://fonts.google.com/specimen/Grand+Hotel) (Google Fonts CDN) | 글자 표지 "Sanbok Lift" | SIL Open Font License 1.1 |
+| [Noto Color Emoji](https://fonts.google.com/noto/specimen/Noto+Color+Emoji) (Google Fonts CDN) | 그림 글자(🚡 🛗 🔧 등) 대체 글꼴 (기기 그림 글자 글꼴 다음 순서) | SIL Open Font License 1.1 |
 
-화면 디자인은 부산광역시 도시브랜드의 파랑·자홍 계열과 지정서체(Noto Sans KR, Chakra Petch)를 참고했습니다. 부산시 심벌마크·로고·슬로건은 쓰지 않았고, 모든 화면 위에 "해커톤 시연용 · 부산광역시 공식 누리집이 아님"을 표시합니다.
+화면 디자인은 사진 피드 앱처럼 흰 바탕·가는 선·둥근 카드에 상태 색 고리를 쓴 모습이며(좁은 화면은 위 막대와 아래 탭, 900px 이상은 왼쪽 옆 막대와 붙어 있는 지도), 한국어/영어 전환을 넣었고 다른 서비스나 기관의 로고·이름은 쓰지 않았습니다.

@@ -2,86 +2,103 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>산복도로 승강기 알림</title>
-  <!-- 글꼴: Noto Sans KR, Chakra Petch (SIL OFL 1.1) — Google Fonts -->
+  <!-- 글꼴: Grand Hotel(글자 표지), Noto Sans KR(한글 대체), Noto Color Emoji(그림 글자 대체) — SIL OFL 1.1, Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&family=Chakra+Petch:wght@700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Noto+Sans+KR:wght@400;700&family=Noto+Color+Emoji&display=swap">
   <!-- Leaflet 1.9.4 (BSD-2-Clause) — unpkg CDN -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="/static/style.css?v=3">
+  <link rel="stylesheet" href="/static/style.css?v=4">
 </head>
-<body>
+<body class="page-home" data-title-key="title.home">
   <!-- 알림 받기로 고른 승강기의 상태가 바뀌면 여기에 띠가 뜬다 -->
   <div id="banners" aria-live="assertive"></div>
 
-  <div class="gov-strip"><div class="inner"><b>해커톤 시연용 화면</b>입니다 · 부산광역시 공식 누리집이 아닙니다</div></div>
-
-  <header class="top">
+  <!-- 좁은 화면: 위 막대 -->
+  <header class="topbar">
     <div class="inner">
-      <a class="brand" href="/" aria-label="산복도로 승강기 알림 처음으로">
-        <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="brand-text">
-          <span class="eng">BUSAN HILLSIDE LIFT</span>
-          <h1>산복도로 승강기 알림</h1>
-        </span>
+      <a class="brand" href="/" aria-label="산복도로 승강기 알림 처음으로" data-i18n-aria-label="brand.home">
+        <span class="wordmark" aria-hidden="true">Sanbok Lift</span>
+        <h1 class="brand-ko" data-i18n="brand.sub">산복도로 승강기 알림</h1>
       </a>
-      <p class="lead">멈춘 걸 미리 알리고, 돌아가는 길을 알려 드립니다.</p>
-    </div>
-    <nav class="gnb" aria-label="화면 이동">
-      <div class="inner">
-        <a href="/" class="on" aria-current="page">주민</a>
-        <a href="/staff">안내원</a>
-        <a href="/admin">관리</a>
+      <div class="lang" role="group" aria-label="언어" data-i18n-aria-label="lang.label">
+        <button type="button" data-lang="ko" aria-label="한국어"><span>KO</span></button>
+        <button type="button" data-lang="en" aria-label="English"><span>EN</span></button>
       </div>
-    </nav>
-    <div class="brand-line"></div>
+    </div>
   </header>
 
-  <p id="conn" class="conn" role="alert" hidden>연결이 끊겼습니다. 다시 연결하는 중…</p>
+  <p id="conn" class="conn" role="alert" hidden data-i18n="conn">연결이 끊겼습니다. 다시 연결하는 중…</p>
 
-  <div id="map" aria-label="승강기 위치 지도"></div>
+  <div class="layout">
+    <div class="col-main">
+      <!-- 바로 가기 줄: 시설마다 동그라미 하나 (고리 색 = 상태) -->
+      <div id="stories" class="stories" role="group" aria-label="승강기 바로 가기" data-i18n-aria-label="stories.aria"></div>
 
-  <main class="wrap">
-    <p id="sample-note" class="small" hidden>지금은 [예시] 자료로 보여 드립니다. 실제 시설이 아닙니다.</p>
+      <!-- 자세히 보기일 때의 뒤로 가기 줄 -->
+      <div id="detail-bar" class="detail-bar" hidden>
+        <button id="btn-back" type="button" class="icon-btn" aria-label="목록으로" data-i18n-aria-label="detail.back"><span aria-hidden="true">←</span></button>
+        <span id="detail-title" class="detail-title"></span>
+      </div>
 
-    <!-- 목록 -->
-    <section id="list-view" aria-label="승강기 목록">
-      <ul class="legend" aria-label="지도 색 설명">
-        <li><span class="dot st-running"></span>운행 중</li>
-        <li><span class="dot st-stopped"></span>멈춤</li>
-        <li><span class="dot st-maintenance"></span>점검</li>
-        <li><span class="dot st-suspected"></span>멈춤 의심</li>
-      </ul>
-      <p id="summary" class="summary">불러오는 중…</p>
-      <button id="btn-locate" type="button" class="block">내 위치로 정렬</button>
-      <p id="geo-msg" class="small" role="status"></p>
-      <ul id="cards" class="cards"></ul>
-    </section>
+      <main class="wrap">
+        <p id="sample-note" class="small" hidden data-i18n="sample">지금은 [예시] 자료로 보여 드립니다. 실제 시설이 아닙니다.</p>
 
-    <!-- 한 곳 자세히 -->
-    <section id="detail-view" aria-label="승강기 자세히 보기" hidden></section>
-  </main>
+        <!-- 목록 -->
+        <section id="list-view" aria-label="승강기 목록" data-i18n-aria-label="list.aria">
+          <p id="summary" class="summary" data-i18n="loading">불러오는 중…</p>
+          <p class="lead small" data-i18n="lead">멈춘 걸 미리 알리고, 돌아가는 길을 알려 드립니다.</p>
+          <ul class="legend" aria-label="지도 색 설명" data-i18n-aria-label="legend.aria">
+            <li><span class="dot st-running" aria-hidden="true">✓</span><span data-i18n="st.running">운행 중</span></li>
+            <li><span class="dot st-stopped" aria-hidden="true">✕</span><span data-i18n="st.stopped">멈춤</span></li>
+            <li><span class="dot st-maintenance" aria-hidden="true">🔧</span><span data-i18n="st.maintenance">점검</span></li>
+            <li><span class="dot st-suspected" aria-hidden="true">?</span><span data-i18n="st.suspected">멈춤 의심</span></li>
+          </ul>
+          <button id="btn-locate" type="button" class="block" data-i18n="locate">📍 내 위치로 정렬</button>
+          <p id="geo-msg" class="small" role="status"></p>
+          <p id="list-hint" class="small ko-hint" hidden data-i18n="hint.ko"></p>
+          <ul id="cards" class="cards"></ul>
+        </section>
 
-  <footer class="site-foot">
-    <div class="inner">
-      <ul class="links">
-        <li><a href="/">주민 화면</a></li>
-        <li><a href="/staff">안내원 화면</a></li>
-        <li><a href="/admin">관리 화면</a></li>
-      </ul>
-      <p><strong>산복도로 승강기 알림</strong></p>
-      <p>산복도로 승강기가 멈추면, 주민은 계단 앞에 가서야 알게 됩니다. 멈춘 걸 미리 알리고, 돌아가는 길을 알려 드립니다.</p>
-      <p>운행 상태는 현장 안내원과 구청 담당자가 직접 입력합니다. 기계에서 자동으로 받는 정보가 아닙니다.</p>
-      <p>지도 © OpenStreetMap contributors · 해커톤 시연용 화면이며 부산광역시 공식 누리집이 아닙니다.</p>
+        <!-- 한 곳 자세히 -->
+        <section id="detail-view" aria-label="승강기 자세히 보기" data-i18n-aria-label="detail.aria" hidden></section>
+
+        <p class="footnote" data-i18n="foot.note">해커톤 시연용 화면입니다 · 운행 상태는 현장 안내원이 직접 입력하며, 기계에서 읽어 온 값이 아닙니다 · 지도 © OpenStreetMap contributors</p>
+      </main>
     </div>
-  </footer>
+
+    <!-- 지도: 좁은 화면에서는 바로 가기 줄 아래, 넓은 화면에서는 오른쪽에 붙어 있다 -->
+    <aside class="col-map">
+      <div class="map-card">
+        <div id="map" aria-label="승강기 위치 지도" data-i18n-aria-label="map.aria"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 좁은 화면: 아래 탭 막대 / 넓은 화면(900px 이상): 왼쪽 옆 막대 -->
+  <nav class="tabbar" aria-label="화면 이동" data-i18n-aria-label="nav.label">
+    <a class="brand side-only" href="/" aria-label="산복도로 승강기 알림 처음으로" data-i18n-aria-label="brand.home">
+      <span class="wordmark" aria-hidden="true">Sanbok Lift</span>
+      <span class="brand-ko" data-i18n="brand.sub">산복도로 승강기 알림</span>
+    </a>
+    <div class="tabs">
+      <a href="/" class="on" aria-current="page"><span class="ico" aria-hidden="true">🏠</span><span data-i18n="tab.home">주민</span></a>
+      <a href="/staff"><span class="ico" aria-hidden="true">🧑‍🔧</span><span data-i18n="tab.staff">안내원</span></a>
+      <a href="/admin"><span class="ico" aria-hidden="true">📊</span><span data-i18n="tab.admin">관리</span></a>
+    </div>
+    <div class="lang side-only" role="group" aria-label="언어" data-i18n-aria-label="lang.label">
+      <button type="button" data-lang="ko" aria-label="한국어"><span>KO</span></button>
+      <button type="button" data-lang="en" aria-label="English"><span>EN</span></button>
+    </div>
+  </nav>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="/static/common.js"></script>
-  <script src="/static/resident.js"></script>
+  <script src="/static/names_en.js?v=4"></script>
+  <script src="/static/common.js?v=4"></script>
+  <script src="/static/resident.js?v=4"></script>
 </body>
 </html>

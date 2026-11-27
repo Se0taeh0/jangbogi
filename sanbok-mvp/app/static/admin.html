@@ -2,97 +2,96 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>산복도로 승강기 알림 — 관리</title>
-  <!-- 글꼴: Noto Sans KR, Chakra Petch (SIL OFL 1.1) — Google Fonts -->
+  <!-- 글꼴: Grand Hotel(글자 표지), Noto Sans KR(한글 대체), Noto Color Emoji(그림 글자 대체) — SIL OFL 1.1, Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&family=Chakra+Petch:wght@700&display=swap">
-  <link rel="stylesheet" href="/static/style.css?v=3">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grand+Hotel&family=Noto+Sans+KR:wght@400;700&family=Noto+Color+Emoji&display=swap">
+  <link rel="stylesheet" href="/static/style.css?v=4">
 </head>
-<body>
-  <div class="gov-strip wide"><div class="inner"><b>해커톤 시연용 화면</b>입니다 · 부산광역시 공식 누리집이 아닙니다</div></div>
-
-  <header class="top wide">
+<body class="page-admin wide" data-title-key="title.admin">
+  <header class="topbar">
     <div class="inner">
-      <a class="brand" href="/" aria-label="산복도로 승강기 알림 처음으로">
-        <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="brand-text">
-          <span class="eng">BUSAN HILLSIDE LIFT</span>
-          <strong>산복도로 승강기 알림</strong>
-        </span>
+      <a class="brand" href="/" aria-label="산복도로 승강기 알림 처음으로" data-i18n-aria-label="brand.home">
+        <span class="wordmark" aria-hidden="true">Sanbok Lift</span>
+        <span class="brand-ko" data-i18n="brand.sub">산복도로 승강기 알림</span>
       </a>
-    </div>
-    <nav class="gnb" aria-label="화면 이동">
-      <div class="inner">
-        <a href="/">주민</a>
-        <a href="/staff">안내원</a>
-        <a href="/admin" class="on" aria-current="page">관리</a>
+      <div class="lang" role="group" aria-label="언어" data-i18n-aria-label="lang.label">
+        <button type="button" data-lang="ko" aria-label="한국어"><span>KO</span></button>
+        <button type="button" data-lang="en" aria-label="English"><span>EN</span></button>
       </div>
-    </nav>
-    <div class="brand-line"></div>
+    </div>
   </header>
 
-  <div class="page-title wide">
-    <div class="inner">
-      <h1>관리 화면 <span class="demo-tag">시연용 · 로그인 없음</span></h1>
-      <p>승강기별 멈춤 이력과 주민 신고를 봅니다.</p>
+  <p id="conn" class="conn" role="alert" hidden data-i18n="conn">연결이 끊겼습니다. 다시 연결하는 중…</p>
+
+  <main class="wrap">
+    <div class="page-head">
+      <h1><span data-i18n="admin.h1">관리 화면</span> <span class="demo-tag" data-i18n="demo.tag">시연용 · 로그인 없음</span></h1>
+      <p class="small" data-i18n="admin.lead">승강기별 멈춤 이력과 주민 신고를 봅니다.</p>
     </div>
-  </div>
 
-  <p id="conn" class="conn" role="alert" hidden>연결이 끊겼습니다. 다시 연결하는 중…</p>
-
-  <main class="wrap wide">
-    <p id="sample-note" class="small" hidden>지금은 [예시] 자료로 보여 드립니다. 실제 시설이 아닙니다.</p>
+    <p id="sample-note" class="small" hidden data-i18n="sample">지금은 [예시] 자료로 보여 드립니다. 실제 시설이 아닙니다.</p>
 
     <div id="kpis" class="kpis"></div>
 
-    <h2>승강기별 현황</h2>
+    <h2 data-i18n="admin.h2fac">승강기별 현황</h2>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>승강기</th><th>구·동</th><th>지금 상태</th><th>멈춤 횟수</th><th>멈춘 시간 합계</th>
-            <th>마지막 변경</th><th>주민 신고(1시간)</th>
+            <th data-i18n="th.fac">승강기</th><th data-i18n="th.where">구·동</th><th data-i18n="th.status">지금 상태</th>
+            <th data-i18n="th.stops">멈춤 횟수</th><th data-i18n="th.stopTime">멈춘 시간 합계</th>
+            <th data-i18n="th.changed">마지막 변경</th><th data-i18n="th.reports">주민 신고(1시간)</th>
           </tr>
         </thead>
         <tbody id="fac-rows"></tbody>
       </table>
     </div>
-    <p class="small">멈춤 횟수·시간은 이 화면에 입력된 기록으로만 셉니다. 실제 고장 통계가 아닙니다.
-      <span class="tag seed">초기값</span> 은 확인 없이 ‘운행 중’으로 넣어 둔 값,
-      <span class="tag src">공개 자료</span> 는 공지·기사에 나온 상태를 옮긴 값입니다.</p>
+    <p class="small table-note"><span data-i18n="admin.note1">멈춤 횟수·시간은 이 화면에 입력된 기록으로만 셉니다. 실제 고장 통계가 아닙니다.</span>
+      <span class="tag seed" data-i18n="tag.seed">초기값</span> <span data-i18n="admin.note2">은 확인 없이 ‘운행 중’으로 넣어 둔 값,</span>
+      <span class="tag src" data-i18n="tag.src">공개 자료</span> <span data-i18n="admin.note3">는 공지·기사에 나온 상태를 옮긴 값입니다.</span></p>
 
-    <h2>기록 (최신순)</h2>
+    <h2 data-i18n="admin.h2log">기록 (최신순)</h2>
     <div class="toolbar">
-      <label for="filter" style="margin:0">승강기</label>
-      <select id="filter"><option value="">전체</option></select>
-      <button id="btn-reset" type="button" class="danger">시연 초기화</button>
+      <label for="filter" data-i18n="admin.filter">승강기</label>
+      <select id="filter"><option value="" data-i18n="admin.all">전체</option></select>
+      <button id="btn-reset" type="button" class="danger" data-i18n="admin.reset">시연 초기화</button>
       <span id="reset-msg" class="small" role="status"></span>
     </div>
+    <p id="log-hint" class="small ko-hint" hidden data-i18n="hint.ko"></p>
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>시각</th><th>승강기</th><th>종류</th><th>상태</th><th>메모</th><th>입력</th></tr>
+          <tr><th data-i18n="th.time">시각</th><th data-i18n="th.fac">승강기</th><th data-i18n="th.kind">종류</th><th data-i18n="th.state">상태</th><th data-i18n="th.note">메모</th><th data-i18n="th.actor">입력</th></tr>
         </thead>
         <tbody id="event-rows"></tbody>
       </table>
     </div>
+
+    <p class="footnote" data-i18n="foot.note">해커톤 시연용 화면입니다 · 운행 상태는 현장 안내원이 직접 입력하며, 기계에서 읽어 온 값이 아닙니다 · 지도 © OpenStreetMap contributors</p>
   </main>
 
-  <footer class="site-foot wide">
-    <div class="inner">
-      <ul class="links">
-        <li><a href="/">주민 화면</a></li>
-        <li><a href="/staff">안내원 화면</a></li>
-        <li><a href="/admin">관리 화면</a></li>
-      </ul>
-      <p><strong>산복도로 승강기 알림</strong></p>
-      <p>해커톤 시연용 화면이며 부산광역시 공식 누리집이 아닙니다.</p>
+  <!-- 좁은 화면: 아래 탭 막대 / 넓은 화면(900px 이상): 왼쪽 옆 막대 -->
+  <nav class="tabbar" aria-label="화면 이동" data-i18n-aria-label="nav.label">
+    <a class="brand side-only" href="/" aria-label="산복도로 승강기 알림 처음으로" data-i18n-aria-label="brand.home">
+      <span class="wordmark" aria-hidden="true">Sanbok Lift</span>
+      <span class="brand-ko" data-i18n="brand.sub">산복도로 승강기 알림</span>
+    </a>
+    <div class="tabs">
+      <a href="/"><span class="ico" aria-hidden="true">🏠</span><span data-i18n="tab.home">주민</span></a>
+      <a href="/staff"><span class="ico" aria-hidden="true">🧑‍🔧</span><span data-i18n="tab.staff">안내원</span></a>
+      <a href="/admin" class="on" aria-current="page"><span class="ico" aria-hidden="true">📊</span><span data-i18n="tab.admin">관리</span></a>
     </div>
-  </footer>
+    <div class="lang side-only" role="group" aria-label="언어" data-i18n-aria-label="lang.label">
+      <button type="button" data-lang="ko" aria-label="한국어"><span>KO</span></button>
+      <button type="button" data-lang="en" aria-label="English"><span>EN</span></button>
+    </div>
+  </nav>
 
-  <script src="/static/common.js"></script>
-  <script src="/static/admin.js"></script>
+  <script src="/static/names_en.js?v=4"></script>
+  <script src="/static/common.js?v=4"></script>
+  <script src="/static/admin.js?v=4"></script>
 </body>
 </html>

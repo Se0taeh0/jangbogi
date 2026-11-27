@@ -1,5 +1,5 @@
 'use strict';
-/* 주민 화면: 지도 + 목록 + 자세히 보기(돌아가는 길, 멈췄어요 신고, 알림 받기) */
+/* 주민 화면: 바로 가기 줄 + 지도 + 목록 + 자세히 보기(돌아가는 길, 멈췄어요 신고, 알림 받기) */
 
 const POLL_MS = 5000;            // 5초마다 상태 확인
 const ROUTE_TIMEOUT_MS = 4000;   // 보행 경로 서버 응답 대기
@@ -12,6 +12,7 @@ const $ = (id) => document.getElementById(id);
 
 let facilities = [];
 let listSig = '';
+let storySig = '';
 let detailSig = '';
 let openId = null;               // 자세히 보기로 연 시설
 let confirming = false;          // '멈췄어요' 확인 단계
@@ -39,7 +40,7 @@ function initMap() {
   const box = $('map');
   if (!window.L) {               // CDN 을 못 불러와도 목록은 쓸 수 있게
     box.classList.add('map-fail');
-    box.textContent = '지도를 불러오지 못했습니다. 아래 목록은 그대로 쓸 수 있습니다.';
+    box.textContent = t('map.fail');
     return;
   }
   map = L.map(box).setView(BUSAN_CENTER, 13);
@@ -72,8 +73,8 @@ function updateMarkers() {
     if (!m) {
       const marker = L.marker([f.lat, f.lng], {
         icon: pinIcon(eff, f.id === openId),
-        title: f.name + ' — ' + STATUS[eff].label,
-        alt: f.name + ' ' + STATUS[eff].label,
+        title: facName(f) + ' — ' + STATUS[eff].label,
+        alt: facName(f) + ' ' + STATUS[eff].label,
         keyboard: true,
       }).addTo(map);
       marker.on('click', () => openDetail(f.id));
@@ -123,37 +124,72 @@ function renderSummary() {
   const n = { stopped: 0, suspected: 0, maintenance: 0, running: 0 };
   for (const f of facilities) n[effStatus(f)]++;
   const parts = [];
-  if (n.stopped) parts.push('멈춤 ' + n.stopped + '곳');
-  if (n.suspected) parts.push('멈춤 의심 ' + n.suspected + '곳');
-  if (n.maintenance) parts.push('점검 ' + n.maintenance + '곳');
-  parts.push('운행 중 ' + n.running + '곳');
-  $('summary').textContent = facilities.length ? parts.join(' · ') : '등록된 승강기가 없습니다.';
+  if (n.stopped) parts.push(t('sum.stopped', { n: n.stopped }));
+  if (n.suspected) parts.push(t('sum.suspected', { n: n.suspected }));
+  if (n.maintenance) parts.push(t('sum.maintenance', { n: n.maintenance }));
+  parts.push(t('sum.running', { n: n.running }));
+  $('summary').textContent = facilities.length ? parts.join(' · ') : t('sum.none');
+}
+
+// 맨 위 바로 가기 줄: 시설마다 동그라미 하나(고리 색 = 상태). 멈춘 곳이 앞에 온다.
+function renderStories(list) {
+  const sig = JSON.stringify(list.map((f) => [f.id, effStatus(f)]));
+  if (sig === storySig) return;
+  storySig = sig;
+  const box = $('stories');
+  clear(box);
+  for (const f of list) {
+    const eff = effStatus(f);
+    box.append(el('button', { type: 'button', class: 'story', 'data-fid': f.id,
+      title: facName(f) + ' — ' + STATUS[eff].label, onclick: () => openDetail(f.id) },
+      avatar(f, eff),
+      el('span', { class: 'story-name', text: facName(f) }),
+      el('span', { class: 'sr-only', text: STATUS[eff].label })));
+  }
+}
+
+// 목록 카드에 미리 보여 주는 돌아가는 길 한 줄(직선거리 기준 어림). 운행 중이면 없음.
+function altLine(f) {
+  if (effStatus(f) === 'running') return null;
+  const alt = findAlternative(f);
+  if (!alt) return { key: 'none', text: t('card.noalt') };
+  const min = walkMinutes(alt.dist);
+  return { key: alt.fac.id + '|' + min, text: t('card.alt', { name: facName(alt.fac), min }) };
 }
 
 function renderList(force) {
   const list = sortedFacilities();
+  renderStories(list);
   // 바뀐 것이 없으면 다시 그리지 않는다(누르는 도중에 버튼이 사라지지 않게).
   const sig = JSON.stringify(list.map((f) => {
     const d = distFromMe(f);
-    return [f.id, effStatus(f), noteText(f), fmtUpdated(f), d == null ? null : Math.round(d / 10), watch.has(f.id)];
+    const a = altLine(f);
+    return [f.id, effStatus(f), noteText(f), fmtUpdated(f), d == null ? null : Math.round(d / 10), watch.has(f.id), a ? a.key : null];
   }));
   if (!force && sig === listSig) return;
   listSig = sig;
   renderSummary();
+  $('list-hint').hidden = !(LANG === 'en' && list.some((f) => noteText(f)));
   const ul = $('cards');
   clear(ul);
   for (const f of list) {
     const eff = effStatus(f);
     const d = distFromMe(f);
-    const where = [whereText(f), d != null ? '여기서 ' + fmtDist(d) : null].filter(Boolean).join(' · ');
+    const where = [facWhere(f), d != null ? t('card.fromHere', { d: fmtDist(d) }) : null].filter(Boolean).join(' · ');
+    const ko = facNameKo(f);
+    const a = altLine(f);
     ul.append(el('li', null,
-      el('button', { type: 'button', class: 'card is-' + eff, onclick: () => openDetail(f.id) },
-        el('div', { class: 'row' },
-          el('div', { class: 'name', text: f.name }),
+      el('button', { type: 'button', class: 'card is-' + eff, 'data-fid': f.id, onclick: () => openDetail(f.id) },
+        el('div', { class: 'post-head' },
+          avatar(f, eff, 'sm'),
+          el('div', { class: 'post-id' },
+            el('div', { class: 'name', text: facName(f) }),
+            ko && el('div', { class: 'name-ko', text: ko }),
+            where && el('div', { class: 'where', text: where })),
           badge(eff)),
-        where && el('div', { class: 'where', text: where }),
-        el('div', { class: 'ago', text: fmtUpdated(f) + (watch.has(f.id) ? ' · 알림 받는 중' : '') }),
-        noteText(f) && el('div', { class: 'note', text: noteText(f) }))));
+        el('div', { class: 'ago', text: fmtUpdated(f) + (watch.has(f.id) ? ' · ' + t('card.watching') : '') }),
+        noteText(f) && el('div', { class: 'note', text: noteText(f) }),
+        a && el('div', { class: 'alt-line', text: a.text }))));
   }
 }
 
@@ -189,7 +225,7 @@ async function ensureRoute(f, alt) {
     const j = await r.json();
     const route = j && j.code === 'Ok' && j.routes && j.routes[0];
     const coords = route && route.geometry && route.geometry.coordinates;
-    if (!Array.isArray(coords) || coords.length < 2 || !(route.duration > 0)) throw new Error('경로 없음');
+    if (!Array.isArray(coords) || coords.length < 2 || !(route.duration > 0)) throw new Error('no route');
     routes.set(key, {
       state: 'ok',
       at: Date.now(),
@@ -234,7 +270,7 @@ function fitDetail() {
 }
 
 function detourBox(f) {
-  const box = el('section', { class: 'box detour' }, el('h3', { text: '돌아가는 길' }));
+  const box = el('section', { class: 'box detour' }, el('h3', { text: t('detour.title') }));
 
   // (1) 가장 가까운 운행 중 승강기
   const alt = findAlternative(f);
@@ -242,40 +278,42 @@ function detourBox(f) {
     const r = routes.get(routeKey(f, alt.fac));
     let timeText, basis;
     if (r && r.state === 'ok') {
-      timeText = '걸어서 약 ' + r.minutes + '분 · ' + fmtDist(r.meters)
-        + (r.slowMinutes > r.minutes ? ' (천천히 걸으면 약 ' + r.slowMinutes + '분)' : '');
-      basis = '보행 경로 기준 추정(OpenStreetMap), 경사 미반영';
+      timeText = t('detour.routeTime', { min: r.minutes, d: fmtDist(r.meters) })
+        + (r.slowMinutes > r.minutes ? t('detour.slow', { min: r.slowMinutes }) : '');
+      basis = t('detour.routeBasis');
     } else {
-      timeText = '걸어서 약 ' + walkMinutes(alt.dist) + '분 · 직선 ' + fmtDist(alt.dist);
-      basis = '직선거리 기준 추정, 경사 미반영';
+      timeText = t('detour.lineTime', { min: walkMinutes(alt.dist), d: fmtDist(alt.dist) });
+      basis = t('detour.lineBasis');
     }
+    const altKo = facNameKo(alt.fac);
     box.append(el('div', { class: 'way' },
-      el('div', { class: 'small', text: '가장 가까운 운행 중 승강기' }),
-      el('div', { class: 'big', text: alt.fac.name }),
+      el('div', { class: 'small', text: t('detour.nearest') }),
+      el('div', { class: 'big', text: facName(alt.fac) }),
+      altKo && el('div', { class: 'name-ko', text: altKo }),
       el('div', { text: timeText }),
-      alt.dist > FAR_M && el('div', { text: '걸어가기에는 멉니다.' }),
+      alt.dist > FAR_M && el('div', { text: t('detour.far') }),
       el('div', { class: 'small', text: basis }),
-      el('p', null, el('button', { type: 'button', onclick: () => openDetail(alt.fac.id), text: '이 승강기 보기' }))));
+      el('p', null, el('button', { type: 'button', class: 'primary', onclick: () => openDetail(alt.fac.id), text: t('detour.view') }))));
   } else {
     box.append(el('div', { class: 'way' },
-      el('div', { class: 'big', text: '지금 운행 중인 다른 승강기가 없습니다.' })));
+      el('div', { class: 'big', text: t('detour.none') })));
   }
 
-  // (2) 가까운 버스 정류장 (자료에 있는 것만)
+  // (2) 가까운 버스 정류장 (자료에 있는 것만, 이름은 자료 그대로)
   const stops = (f.bus_stops || []).filter((s) => s && s.name).slice(0, 3);
   if (stops.length) {
     box.append(el('div', { class: 'way' },
-      el('div', { class: 'small', text: '가까운 버스 정류장' }),
+      el('div', { class: 'small', text: t('detour.bus') }),
       el('ul', { class: 'plain' }, stops.map((s) =>
         el('li', null, el('b', { text: s.name }), s.dist_m != null ? ' · ' + fmtDist(Number(s.dist_m)) : ''))),
-      el('div', { class: 'small', text: '도착 정보는 아직 연동 전' })));
+      el('div', { class: 'small', text: t('detour.busNote') })));
   }
 
   // (3) 계단
   if (f.stairs_count != null) {
     box.append(el('div', { class: 'way' },
-      el('div', { class: 'small', text: '걸어서 오르내리면' }),
-      el('div', { class: 'big', text: '계단 ' + f.stairs_count + '개' })));
+      el('div', { class: 'small', text: t('detour.stairsLabel') }),
+      el('div', { class: 'big', text: t('detour.stairs', { n: f.stairs_count }) })));
   }
   return box;
 }
@@ -283,34 +321,32 @@ function detourBox(f) {
 // ───────────── 자세히 보기 ─────────────
 function reportArea(f, eff) {
   if (reportMsg && reportMsg.id === f.id && Date.now() < reportMsg.until) {
-    return el('p', { class: 'thanks', role: 'status', text: reportMsg.ok
-      ? '알려 주셔서 고맙습니다. 두 분 이상 알리면 ‘멈춤 의심’으로 표시됩니다.'
-      : '보내지 못했습니다. 잠시 뒤 다시 눌러 주세요.' });
+    return el('p', { class: 'thanks', role: 'status', text: reportMsg.ok ? t('rep.thanks') : t('rep.fail') });
   }
   if (eff === 'stopped') return null;      // 이미 멈춤으로 표시된 곳은 신고가 필요 없다
   if (confirming) {
     return el('div', { class: 'confirm' },
-      el('b', { text: '정말 멈춰 있나요?' }),
+      el('b', { text: t('rep.confirm') }),
       el('div', { class: 'two' },
-        el('button', { type: 'button', class: 'danger', disabled: reportBusy, onclick: () => sendReport(f.id), text: '네, 멈췄어요' }),
-        el('button', { type: 'button', onclick: () => { confirming = false; renderDetail(); }, text: '아니요' })));
+        el('button', { type: 'button', class: 'danger', disabled: reportBusy, onclick: () => sendReport(f.id), text: t('rep.yes') }),
+        el('button', { type: 'button', onclick: () => { confirming = false; renderDetail(); }, text: t('rep.no') })));
   }
   return el('button', { type: 'button', class: 'danger block report-btn', disabled: reportBusy,
-    onclick: () => { confirming = true; renderDetail(); }, text: '멈췄어요' });
+    onclick: () => { confirming = true; renderDetail(); }, text: t('rep.btn') });
 }
 
 function infoBox(f, eff) {
   const rows = [];
   if (f.lower_name || f.upper_name) rows.push([f.lower_name, f.upper_name].filter(Boolean).join(' ↔ '));
-  if (f.hours) rows.push('운행 시간 ' + f.hours);
-  if (f.stairs_count != null && eff === 'running') rows.push('옆 계단 ' + f.stairs_count + '개');
+  if (f.hours) rows.push(t('info.hours', { h: f.hours }));
+  if (f.stairs_count != null && eff === 'running') rows.push(t('info.stairs', { n: f.stairs_count }));
   const issues = (f.known_issues || []).filter((k) => k && k.text);
   const approx = f.coord_confidence === 'approx';
   if (!rows.length && !issues.length && !approx) return null;
   const box = el('section', { class: 'box' });
-  if (rows.length) box.append(el('ul', { class: 'plain' }, rows.map((t) => el('li', { text: t }))));
+  if (rows.length) box.append(el('ul', { class: 'plain' }, rows.map((x) => el('li', { text: x }))));
   if (issues.length) {
-    box.append(el('h3', { text: '알려진 문제' }));
+    box.append(el('h3', { text: t('info.issues') }));
     box.append(el('ul', { class: 'plain' }, issues.map((k) => {
       const url = safeUrl(k.url);
       const src = [k.source, k.date].filter(Boolean).join(', ');
@@ -320,8 +356,15 @@ function infoBox(f, eff) {
           url ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', text: src }) : src));
     })));
   }
-  if (approx) box.append(el('p', { class: 'small', text: '위치는 대략적입니다.' }));
+  if (approx) box.append(el('p', { class: 'small', text: t('info.approx') }));
   return box;
+}
+
+// 이 시설의 자세히 보기에 자료 그대로(한국어)인 글이 있는지
+function hasKoreanText(f, eff) {
+  return !!(noteText(f) || f.lower_name || f.upper_name || f.hours
+    || (f.known_issues || []).some((k) => k && k.text)
+    || (eff !== 'running' && (f.bus_stops || []).some((s) => s && s.name)));
 }
 
 function detailSignature(f) {
@@ -337,22 +380,26 @@ function renderDetail() {
   detailSig = detailSignature(f);
   const eff = effStatus(f);
   const watching = watch.has(f.id);
+  const ko = facNameKo(f);
+  $('detail-title').textContent = facName(f);
   clear(view);
   addKids(view,
-    el('p', null, el('button', { type: 'button', class: 'block', onclick: goBack, text: '← 목록으로' })),
     el('div', { class: 'detail-head' },
-      el('div', { class: 'name', text: f.name }),
-      el('div', { class: 'where', text: [whereText(f), f.type].filter(Boolean).join(' · ') })),
-    el('p', null, badge(eff, 'big')),
-    el('p', { class: 'ago', text: fmtUpdated(f) }),
+      avatar(f, eff, 'lg'),
+      el('div', { class: 'post-id' },
+        el('div', { class: 'name', text: facName(f) }),
+        ko && el('div', { class: 'name-ko', text: ko }),
+        el('div', { class: 'where', text: [facWhere(f), typeName(f.type)].filter(Boolean).join(' · ') }))),
+    el('p', { class: 'status-line' }, badge(eff, 'big'), el('span', { class: 'ago', text: fmtUpdated(f) })),
+    hasKoreanText(f, eff) && koHint(),
     noteText(f) && el('p', { class: 'note', text: noteText(f) }),
-    eff === 'suspected' && el('p', { text: '주민 ' + f.reports_since_update + '명이 멈췄다고 알렸습니다. 안내원이 아직 확인하지 않았습니다.' }),
+    eff === 'suspected' && el('p', { text: t('detail.suspected', { n: f.reports_since_update }) }),
     eff !== 'running' && detourBox(f),
     el('div', { class: 'actions' },
       reportArea(f, eff),
-      el('button', { type: 'button', class: 'block' + (watching ? ' on' : ''), 'aria-pressed': watching ? 'true' : 'false',
-        onclick: () => toggleWatch(f.id), text: watching ? '알림 받는 중 (누르면 끔)' : '알림 받기' }),
-      el('p', { class: 'small', text: '이 화면을 열어 두면 상태가 바뀔 때 알려 드립니다. 문자·카카오톡 알림은 아직 만들지 않았습니다.' })),
+      el('button', { type: 'button', class: 'block watch-btn' + (watching ? ' on' : ' primary'), 'aria-pressed': watching ? 'true' : 'false',
+        onclick: () => toggleWatch(f.id), text: watching ? t('watch.on') : t('watch.off') }),
+      el('p', { class: 'small', text: t('watch.note') })),
     infoBox(f, eff));
 }
 
@@ -369,6 +416,12 @@ function syncDetail() {
   if (alt) ensureRoute(f, alt);
 }
 
+// 목록 화면 조각(바로 가기 줄)과 자세히 보기 조각(뒤로 가기 줄)을 바꿔 보여 준다
+function showDetailChrome(on) {
+  $('stories').hidden = on;
+  $('detail-bar').hidden = !on;
+}
+
 // mode: 'push'(기본, 뒤로 가기로 닫을 수 있게) | 'none'
 function openDetail(id, mode) {
   if (!byId(id)) return;
@@ -377,6 +430,7 @@ function openDetail(id, mode) {
   confirming = false;
   $('list-view').hidden = true;
   $('detail-view').hidden = false;
+  showDetailChrome(true);
   if (mode !== 'none') {
     const url = '#f=' + encodeURIComponent(id);
     if (wasOpen && history.state && history.state.detail) history.replaceState({ detail: id }, '', url);
@@ -393,6 +447,7 @@ function closeDetail() {
   confirming = false;
   $('detail-view').hidden = true;
   $('list-view').hidden = false;
+  showDetailChrome(false);
   if (routeLine) { routeLine.remove(); routeLine = null; }
   updateMarkers();
   renderList(true);
@@ -458,10 +513,11 @@ async function toggleWatch(id) {
 }
 
 function changeMessage(f, eff) {
-  if (eff === 'stopped') return f.name + ' 멈췄습니다 · 돌아가는 길 보기';
-  if (eff === 'suspected') return f.name + ' 멈췄다는 신고가 있습니다';
-  if (eff === 'maintenance') return f.name + ' 점검 중입니다 · 돌아가는 길 보기';
-  return f.name + ' 다시 운행합니다';
+  const name = facName(f);
+  if (eff === 'stopped') return t('chg.stopped', { name });
+  if (eff === 'suspected') return t('chg.suspected', { name });
+  if (eff === 'maintenance') return t('chg.maintenance', { name });
+  return t('chg.running', { name });
 }
 
 function alertChange(f, eff) {
@@ -473,11 +529,11 @@ function alertChange(f, eff) {
   const b = el('div', { class: 'banner ' + STATUS[eff].cls, role: 'alert', 'data-fid': f.id });
   b.append(
     el('button', { type: 'button', class: 'msg', onclick: () => { b.remove(); openDetail(f.id); }, text }),
-    el('button', { type: 'button', class: 'close', onclick: () => b.remove(), text: '닫기' }));
+    el('button', { type: 'button', class: 'close', onclick: () => b.remove(), text: t('banner.close') }));
   box.append(b);
   if (navigator.vibrate) { try { navigator.vibrate([300, 150, 300]); } catch (e) { /* 무시 */ } }
   if ('Notification' in window && Notification.permission === 'granted') {
-    try { new Notification('산복도로 승강기 알림', { body: text, tag: 'sanbok-' + f.id }); } catch (e) { /* 일부 휴대폰 브라우저는 지원하지 않음 */ }
+    try { new Notification(t('app.name'), { body: text, tag: 'sanbok-' + f.id }); } catch (e) { /* 일부 휴대폰 브라우저는 지원하지 않음 */ }
   }
 }
 
@@ -497,21 +553,21 @@ function checkWatched() {
 // ───────────── 내 위치 ─────────────
 function locate() {
   const msg = $('geo-msg');
-  if (!navigator.geolocation) { msg.textContent = '이 기기에서는 위치를 쓸 수 없습니다. 그대로 보여 드립니다.'; return; }
-  msg.textContent = '위치를 찾는 중…';
+  if (!navigator.geolocation) { msg.textContent = t('geo.none'); return; }
+  msg.textContent = t('geo.finding');
   navigator.geolocation.getCurrentPosition((pos) => {
     userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-    msg.textContent = '멈춘 곳을 맨 위에, 그다음 가까운 순서로 보여 드립니다.';
+    msg.textContent = t('geo.done');
     if (map) {
       if (meMarker) meMarker.remove();
       meMarker = L.marker([userPos.lat, userPos.lng], {
         icon: L.divIcon({ className: '', html: '<div class="pin-me"></div>', iconSize: [20, 20], iconAnchor: [10, 10] }),
-        title: '내 위치', alt: '내 위치', interactive: false,
+        title: t('geo.me'), alt: t('geo.me'), interactive: false,
       }).addTo(map);
     }
     renderList(true);
   }, () => {
-    msg.textContent = '위치를 알 수 없습니다. 그대로 보여 드립니다.';
+    msg.textContent = t('geo.fail');
   }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 });
 }
 
@@ -545,6 +601,13 @@ async function loop() {
 async function start() {
   initMap();
   $('btn-locate').addEventListener('click', locate);
+  $('btn-back').addEventListener('click', goBack);
+  // 화면 폭이 바뀌어 지도 상자 크기가 달라지면(휴대폰 ↔ 넓은 화면) 지도 타일을 다시 채운다
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(min-width: 900px)');
+    const fix = () => { if (map) map.invalidateSize(); };
+    if (mq.addEventListener) mq.addEventListener('change', fix);
+  }
   showSampleNotice();
   await refresh();
   // 주소에 #f=시설id 가 있으면 바로 그 시설을 연다
