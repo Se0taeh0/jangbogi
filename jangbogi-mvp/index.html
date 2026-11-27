@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같이 장보러 가요 · 산동네 장보기 합승</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#111;--bg:#fffdf6;--main:#0a58ca;--ok:#137333;--warn:#b3261e;--line:#d9d4c7;--soft:#f3efe3}
+  *{box-sizing:border-box}
+  img.emoji{height:1em;width:1em;vertical-align:-0.12em}
+  body{margin:0;font-family:'Noto Sans KR',sans-serif;background:#e9e6dc;color:var(--ink)}
+  header.top{background:#1b1b1b;color:#fff;padding:10px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  header.top b{font-size:18px;margin-right:auto}
+  .tab{background:#333;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:16px;font-weight:700;cursor:pointer}
+  .tab.on{background:#ffd43b;color:#111}
+  main{padding:16px;display:flex;justify-content:center}
+  .screen{display:none;width:100%}
+  .screen.on{display:block}
+
+  /* ---------- 어르신 화면 (틱톡식: 세로 전체화면 카드 · 한 장에 하나 · 오른쪽 큰 버튼 · 소리) ---------- */
+  .phone{position:relative;max-width:420px;height:800px;margin:0 auto;border-radius:30px;border:4px solid #111;overflow:hidden;background:#000;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  .feed{height:100%;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
+  .feed::-webkit-scrollbar{display:none}
+  .card{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:flex-end;padding:0 96px 110px 22px;color:#fff;overflow:hidden}
+  .card .art{position:absolute;left:0;right:0;top:120px;text-align:center;font-size:150px;line-height:1;filter:drop-shadow(0 8px 20px rgba(0,0,0,.35))}
+  .card h2{font-size:44px;font-weight:900;margin:0 0 6px;line-height:1.15;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .card p{font-size:24px;font-weight:700;margin:0;line-height:1.4;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .card .who{font-size:20px;font-weight:700;opacity:.95;margin-bottom:10px}
+  .rail{position:absolute;right:12px;bottom:110px;display:flex;flex-direction:column;gap:16px;align-items:center}
+  .rail button{width:76px;border:0;background:none;color:#fff;font-family:inherit;cursor:pointer;padding:0}
+  .rail .c{display:grid;place-items:center;width:72px;height:72px;margin:0 auto 4px;border-radius:50%;background:rgba(255,255,255,.22);font-size:36px;backdrop-filter:blur(4px)}
+  .rail .yes .c{background:#ffd43b;color:#111;width:80px;height:80px;font-size:40px;box-shadow:0 0 0 4px rgba(255,255,255,.6)}
+  .rail span{font-size:17px;font-weight:900;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+  .topbar{position:absolute;top:0;left:0;right:0;z-index:5;padding:16px 16px 10px;display:flex;justify-content:center;gap:18px;font-size:20px;font-weight:900;color:rgba(255,255,255,.55);background:linear-gradient(rgba(0,0,0,.45),transparent)}
+  .topbar .on{color:#fff;border-bottom:4px solid #fff;padding-bottom:4px}
+  .hint{position:absolute;bottom:26px;left:0;right:0;text-align:center;color:#fff;font-size:20px;font-weight:900;z-index:5;animation:bob 1.4s infinite;text-shadow:0 2px 6px rgba(0,0,0,.6);pointer-events:none}
+  @keyframes bob{50%{transform:translateY(-8px)}}
+  .pop{position:absolute;inset:0;display:grid;place-items:center;font-size:160px;z-index:9;pointer-events:none;animation:pop .7s ease-out forwards}
+  @keyframes pop{0%{transform:scale(.3);opacity:0}40%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:0}}
+  .soundgate{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;gap:14px;cursor:pointer}
+  .soundgate div{font-size:96px}
+  .soundgate b{font-size:34px}
+  .soundgate span{font-size:22px;font-weight:700;opacity:.9}
+  .ticket{background:rgba(255,255,255,.95);color:#111;border-radius:18px;padding:16px 18px;font-size:26px;font-weight:700;line-height:1.6;margin:10px 0 0}
+  .ticket b{font-size:30px;font-weight:900}
+  /* ---------- 공통 패널 ---------- */
+  .wrap{max-width:1250px;margin:0 auto;display:grid;grid-template-columns:380px 1fr;gap:14px}
+  .panel{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .panel h2{margin:0 0 8px;font-size:22px}
+  .panel p.sub{margin:0 0 12px;color:#555;font-size:15px}
+  .map{height:640px;border-radius:14px}
+  select,button.sm{font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid #bbb;font-family:inherit}
+  button.sm{background:#111;color:#fff;border:0;font-weight:700;cursor:pointer}
+  .car{border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;cursor:pointer}
+  .car.on{border-color:var(--main);background:#eef4ff}
+  .car .t{font-weight:900;font-size:18px}
+  .car .m{color:#444;font-size:15px;margin-top:4px;line-height:1.5}
+  .pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:13px;font-weight:700;color:#fff;margin-right:4px}
+  .stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .stat div{background:var(--soft);border-radius:10px;padding:10px}
+  .stat b{display:block;font-size:26px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  td,th{border-bottom:1px solid #eee;padding:7px 4px;text-align:left}
+  .note{font-size:13px;color:#777;margin-top:10px;line-height:1.5}
+  @media (max-width:900px){.wrap{grid-template-columns:1fr}.map{height:460px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <b>🚐 같이 장보러 가요 <span style="font-weight:400;font-size:14px;opacity:.8">· 산동네 장보기 합승 (MVP 시연)</span></b>
+  <button class="tab on" data-s="s-elder">① 어르신 신청</button>
+  <button class="tab" data-s="s-dispatch">② 합승 배차</button>
+  <button class="tab" data-s="s-gov">③ 구청 수요 지도</button>
+</header>
+<main>
+  <!-- ① 어르신 -->
+  <section id="s-elder" class="screen on"><div class="phone" id="phone"></div></section>
+
+  <!-- ② 배차 -->
+  <section id="s-dispatch" class="screen">
+    <div class="wrap">
+      <div class="panel">
+        <h2>합승 배차</h2>
+        <p class="sub">같은 날·같은 시간·같은 목적지 신청을 가까운 집끼리 묶어 차 한 대(최대 8명)로 보냅니다.</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <select id="d-day"></select><select id="d-slot"></select>
+          <button class="sm" id="d-run">배차 계산</button>
+        </div>
+        <div id="d-sum" class="stat"></div>
+        <div id="d-cars"></div>
+        <p class="note">이동 시간은 OSRM(오픈소스 길찾기) 차량 경로 기준. 태우는 순서는 "가장 가까운 집부터".</p>
+      </div>
+      <div id="d-map" class="map"></div>
+    </div>
+  </section>
+
+  <!-- ③ 구청 -->
+  <section id="s-gov" class="screen">
+    <div class="wrap">
+      <div class="panel">
+        <h2>장보기 수요 지도 · 부산 동구</h2>
+        <p class="sub">어르신 신청이 모인 곳을 보여 줍니다. 공공택시·수요응답형 차량을 어디에 넣을지 정하는 근거로 씁니다.</p>
+        <div class="stat" id="g-stat"></div>
+        <h3 style="margin:14px 0 6px;font-size:17px">수요가 몰린 골목 TOP 5</h3>
+        <table id="g-top"></table>
+        <h3 style="margin:14px 0 6px;font-size:17px">목적지별 신청</h3>
+        <table id="g-dest"></table>
+        <p class="note">※ 시연용 가상 신청 데이터입니다. 위치는 동구 산복도로(수정·초량·좌천) 주변에 무작위로 만들었습니다.</p>
+      </div>
+      <div id="g-map" class="map"></div>
+    </div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@twemoji/api@latest/dist/twemoji.min.js"></script>
+<script>
+// 이모지를 어느 기기에서나 똑같이 보이도록 그림(Twemoji, CC-BY 4.0)으로 바꿈
+let _tw=null; const twParse=()=>{ if(window.twemoji) twemoji.parse(document.body,{folder:"svg",ext:".svg",base:"https://cdn.jsdelivr.net/gh/jdecked/twemoji@latest/assets/"}) };
+new MutationObserver(()=>{clearTimeout(_tw);_tw=setTimeout(twParse,30)}).observe(document.documentElement,{childList:true,subtree:true});
+window.addEventListener("load",twParse);
+</script>
+<script>
+// ---------------- 기본 데이터 ----------------
+// 목적지 좌표: 동구청·부산진시장·초량역은 OSM(Nominatim) 조회값, 시장 2곳은 주소 기준 근사값
+const DEST = {
+  "수정시장": {lat:35.1299, lon:129.0441, ico:"🛒", sub:"수정동"},
+  "초량시장": {lat:35.1193, lon:129.0393, ico:"🐟", sub:"초량동"},
+  "부산진시장": {lat:35.13638, lon:129.05883, ico:"🧺", sub:"범일동"},
+  "보건소":   {lat:35.12936, lon:129.04531, ico:"🏥", sub:"동구보건소"}
+};
+const DAYS = ["월요일","화요일","수요일","목요일","금요일"];
+const SLOTS = {"오전":"9시~12시","오후":"1시~4시"};
+const NAMES0 = ["김순자","박말순","이영희","최정자","정옥순","강복례","조명자","윤춘자","장숙희","임금순","한정임","오분남","서옥자","신말년","권순이","황점례","안정순","송복순","류영자","전계순"];
+const NAMES = []; ["김","박","이","최","정","강","조","윤"].forEach(f=>NAMES0.forEach(n=>NAMES.push(f+n.slice(1)))); NAMES.sort((a,b)=>(a.charCodeAt(1)*7+a.charCodeAt(0))%97-(b.charCodeAt(1)*7+b.charCodeAt(0))%97);
+const CAP = 8;          // 차 한 대 정원 (나가사키 장보기 버스 10인승 참고, 보수적으로 8)
+const GROUP_M = 1200;   // 이미 탄 사람 중 누구와든 이 거리 안이면 같은 차
+
+function rand(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return (s-1)/2147483646}}
+function seedRequests(){
+  const r=rand(42), out=[];
+  // 산복도로 쪽(서쪽·위쪽) 주거지 중심 4곳 주변에 몰리도록
+  const hubs=[[35.1228,129.0350,"초량동 망양로"],[35.1290,129.0380,"수정동 산복도로"],[35.1340,129.0455,"좌천동 위쪽"],[35.1180,129.0360,"초량 168계단 위"]];
+  for(let i=0;i<46;i++){
+    const h=hubs[Math.floor(r()*hubs.length)];
+    const lat=h[0]+(r()-.5)*0.006, lon=h[1]+(r()-.5)*0.006;
+    const dkeys=Object.keys(DEST); const dest=dkeys[Math.floor(r()*r()*dkeys.length)];
+    out.push({id:"v"+i,name:NAMES[(i*7)%NAMES.length],lat,lon,area:h[2],
+      day:DAYS[Math.floor(r()*DAYS.length)], slot: r()<.72?"오전":"오후", dest, fake:true});
+  }
+  // 시연이 잘 보이도록 목요일 오전 수정시장에 몇 명 추가
+  [[35.1296,129.0372],[35.1301,129.0384],[35.1286,129.0376],[35.1292,129.0391],[35.1233,129.0345]].forEach((p,i)=>out.push({id:"t"+i,name:NAMES[(i*7+60)%NAMES.length],lat:p[0],lon:p[1],area:"수정동 산복도로",day:"목요일",slot:"오전",dest:"수정시장",fake:true}));
+  return out;
+}
+function load(){let d=localStorage.getItem("jb_req");if(!d){d=JSON.stringify(seedRequests());localStorage.setItem("jb_req",d)}return JSON.parse(d)}
+function save(a){localStorage.setItem("jb_req",JSON.stringify(a))}
+let REQ=load();
+
+// ---------------- 탭 ----------------
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===b.dataset.s));
+  if(b.dataset.s==="s-dispatch") initDispatch();
+  if(b.dataset.s==="s-gov") initGov();
+});
+
+// ---------------- ① 어르신 신청 (틱톡식 세로 피드) ----------------
+// 벤치마크한 틱톡 특징: ① 세로 전체화면, 한 장에 하나만 ② 위로 밀면 다음 ③ 오른쪽 세로 큰 버튼(아이콘+글자)
+// ④ 소리가 먼저(카드가 나오면 읽어 줌) ⑤ 누르면 바로 큰 반응(하트 대신 ✅) ⑥ 메뉴·검색 없이 위쪽 탭 3개만
+const ME={name:"김순자 어르신",lat:35.1294,lon:129.0379,area:"수정동 산복도로"};
+const BG=["linear-gradient(160deg,#ff8a00,#e52e71)","linear-gradient(160deg,#00b4db,#0083b0)","linear-gradient(160deg,#11998e,#38ef7d)","linear-gradient(160deg,#8e2de2,#4a00e0)","linear-gradient(160deg,#f7971e,#ffd200)","linear-gradient(160deg,#ee0979,#ff6a00)"];
+let pick={}, stage="dest", soundOn=false;
+function say(t){ if(!soundOn||!window.speechSynthesis) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="ko-KR"; u.rate=0.9; speechSynthesis.speak(u); }
+function nextDays(){ const res=[],d=new Date(),wd=["일","월","화","수","목","금","토"];
+  while(res.length<4){d.setDate(d.getDate()+1);const w=d.getDay();if(w>0&&w<6)res.push({day:wd[w]+"요일",label:`${d.getMonth()+1}월 ${d.getDate()}일`})} return res; }
+function cardsFor(st){
+  if(st==="dest") return Object.entries(DEST).map(([k,v])=>({key:k,art:v.ico,title:k,sub:v.sub+"으로 가요",voice:`${k}. ${v.sub}. 여기로 가시려면 노란 버튼을 누르세요. 아니면 위로 밀어 보세요.`}));
+  if(st==="day") return nextDays().map(x=>({key:x.day,label:x.label,art:"📅",title:x.day,sub:x.label,voice:`${x.day}, ${x.label}. 이 날 가시려면 노란 버튼을 누르세요.`}));
+  if(st==="slot") return [{key:"오전",art:"🌅",title:"오전",sub:"9시 ~ 12시",voice:"오전, 아홉 시부터 열두 시. 이 시간이 좋으시면 노란 버튼을 누르세요."},{key:"오후",art:"☀️",title:"오후",sub:"1시 ~ 4시",voice:"오후, 한 시부터 네 시."}];
+  if(st==="confirm") return [{key:"ok",art:"🚐",title:"이렇게 신청할까요?",ticket:true,voice:`${pick.dest}, ${pick.day} ${pick.slot}. 집 앞에서 타요. 신청하시려면 노란 버튼을 누르세요.`}];
+  if(st==="done"){const same=REQ.filter(r=>r.day===pick.day&&r.slot===pick.slot&&r.dest===pick.dest).length;
+    return [{key:"done",art:"✅",title:"신청됐어요!",sub:`같이 가는 이웃 ${same-1}명 · 전날 저녁에 문자로 타는 시간을 알려 드려요`,voice:`신청됐어요. 같이 가는 이웃이 ${same-1}명 있어요. 전날 저녁에 문자로 알려 드릴게요.`}]}
+}
+const STAGES=["dest","day","slot","confirm","done"], TABN={dest:"어디로",day:"언제",slot:"몇 시"};
+function renderPhone(){
+  const P=document.getElementById("phone"), cards=cardsFor(stage);
+  const tabs=["dest","day","slot"].map(k=>`<span class="${k===stage?'on':''}">${TABN[k]}</span>`).join("");
+  P.innerHTML=`<div class="topbar">${tabs}</div><div class="feed" id="feed">${cards.map((c,i)=>`
+    <section class="card" data-i="${i}" style="background:${BG[(i+STAGES.indexOf(stage))%BG.length]}">
+      <div class="art">${c.art}</div>
+      ${stage==="dest"&&i===0?`<div class="who">${ME.name}, 안녕하세요</div>`:""}
+      <h2>${c.title}</h2>${c.sub?`<p>${c.sub}</p>`:""}
+      ${c.ticket?`<div class="ticket">📍 <b>${pick.dest}</b><br>📅 <b>${pick.day}</b> ${pick.dayLabel||""}<br>⏰ <b>${pick.slot}</b> ${SLOTS[pick.slot]}<br>🏠 집 앞에서 타요</div>`:""}
+      <div class="rail">
+        ${stage==="done"?`<button class="yes" data-act="home"><div class="c">🏠</div><span>처음으로</span></button>`:
+          `<button class="yes" data-act="yes" data-i="${i}"><div class="c">${stage==="confirm"?"✔":"👍"}</div><span>${stage==="confirm"?"신청":"이걸로"}</span></button>`}
+        <button data-act="hear" data-i="${i}"><div class="c">🔊</div><span>다시 듣기</span></button>
+        ${stage!=="dest"&&stage!=="done"?`<button data-act="back"><div class="c">↩</div><span>앞으로</span></button>`:""}
+        <button data-act="call"><div class="c">📞</div><span>전화</span></button>
+      </div>
+    </section>`).join("")}</div>
+    ${cards.length>1?`<div class="hint">⬆ 위로 밀면 다음</div>`:""}
+    ${soundOn?"":`<div class="soundgate" id="gate"><div>🔊</div><b>눌러서 시작하기</b><span>소리로 읽어 드려요</span></div>`}`;
+  const feed=P.querySelector("#feed");
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6){say(cards[+e.target.dataset.i].voice)}}),{root:feed,threshold:[.6]});
+  feed.querySelectorAll(".card").forEach(c=>io.observe(c));
+  P.querySelectorAll(".rail button").forEach(b=>b.onclick=()=>act(b.dataset.act,+b.dataset.i,cards));
+  const g=P.querySelector("#gate"); if(g) g.onclick=()=>{soundOn=true; g.remove(); say(cards[0].voice)};
+}
+function pop(t){const P=document.getElementById("phone");const d=document.createElement("div");d.className="pop";d.textContent=t;P.appendChild(d);setTimeout(()=>d.remove(),700)}
+function act(a,i,cards){
+  if(a==="hear") return say(cards[i].voice);
+  if(a==="call") return say("전화로도 신청할 수 있어요. 공 오 일, 공공공, 공공공공.");
+  if(a==="home"){pick={};stage="dest";return renderPhone()}
+  if(a==="back"){stage=STAGES[Math.max(0,STAGES.indexOf(stage)-1)];return renderPhone()}
+  if(a==="yes"){
+    const c=cards[i]; pop("✅");
+    if(stage==="dest") pick.dest=c.key;
+    if(stage==="day"){pick.day=c.key;pick.dayLabel=c.label}
+    if(stage==="slot") pick.slot=c.key;
+    if(stage==="confirm"){REQ.push({id:"me"+Date.now(),name:"김순자",lat:ME.lat,lon:ME.lon,area:ME.area,day:pick.day,slot:pick.slot,dest:pick.dest,mine:true});save(REQ)}
+    setTimeout(()=>{stage=STAGES[STAGES.indexOf(stage)+1];renderPhone()},450);
+  }
+}
+renderPhone();
+
+// ---------------- 거리/묶기 ----------------
+function dist(a,b){const R=6371000,t=Math.PI/180,dl=(b.lat-a.lat)*t,dn=(b.lon-a.lon)*t;
+  const x=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function groupCars(list){
+  const left=[...list], cars=[];
+  while(left.length){
+    // 목적지에서 가장 먼 집부터 출발점으로
+    const d=DEST[left[0].dest]; left.sort((a,b)=>dist(b,d)-dist(a,d));
+    const seed=left.shift(), car=[seed];
+    while(car.length<CAP){
+      const last=car[car.length-1]; let bi=-1,bd=1e9;
+      left.forEach((p,i)=>{const near=Math.min(...car.map(c=>dist(c,p))); if(near<=GROUP_M){const dd=dist(last,p); if(dd<bd){bd=dd;bi=i}}});
+      if(bi<0) break;
+      car.push(left.splice(bi,1)[0]);
+    }
+    cars.push(car);
+  }
+  return cars;
+}
+async function osrm(points){
+  const q=points.map(p=>`${p.lon.toFixed(5)},${p.lat.toFixed(5)}`).join(";");
+  const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${q}?overview=full&geometries=geojson`);
+  const j=await r.json(); if(j.code!=="Ok") throw new Error(j.code);
+  return {coords:j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]),sec:j.routes[0].duration,m:j.routes[0].distance};
+}
+
+// ---------------- ② 배차 ----------------
+let dMap,dLayer,dInit=false;
+const COLORS=["#0a58ca","#d6336c","#2b8a3e","#e8590c","#7048e8","#0c8599"];
+function initDispatch(){
+  if(!dInit){
+    dMap=L.map("d-map").setView([35.127,129.042],15);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(dMap);
+    dLayer=L.layerGroup().addTo(dMap);
+    document.getElementById("d-day").innerHTML=DAYS.map(d=>`<option ${d==="목요일"?"selected":""}>${d}</option>`).join("");
+    document.getElementById("d-slot").innerHTML=Object.keys(SLOTS).map(s=>`<option>${s}</option>`).join("");
+    document.getElementById("d-run").onclick=runDispatch;
+    dInit=true;
+  }
+  setTimeout(()=>dMap.invalidateSize(),50);
+  const mine=load().filter(r=>r.mine).pop();
+  if(mine){document.getElementById("d-day").value=mine.day;document.getElementById("d-slot").value=mine.slot}
+  runDispatch();
+}
+async function runDispatch(){
+  REQ=load();
+  const day=document.getElementById("d-day").value, slot=document.getElementById("d-slot").value;
+  const reqs=REQ.filter(r=>r.day===day&&r.slot===slot);
+  dLayer.clearLayers();
+  Object.entries(DEST).forEach(([k,v])=>L.marker([v.lat,v.lon],{icon:L.divIcon({html:`<div style="font-size:26px">${v.ico}</div>`,className:""})}).bindTooltip(k,{permanent:true,direction:"top",offset:[0,-14]}).addTo(dLayer));
+  const byDest={}; reqs.forEach(r=>(byDest[r.dest]=byDest[r.dest]||[]).push(r));
+  const cars=[]; Object.values(byDest).forEach(l=>groupCars(l).forEach(c=>cars.push(c)));
+  const box=document.getElementById("d-cars"); box.innerHTML="";
+  let totalMin=0, people=reqs.length;
+  for(let i=0;i<cars.length;i++){
+    const car=cars[i], color=COLORS[i%COLORS.length], dest=DEST[car[0].dest];
+    car.forEach((p,j)=>L.circleMarker([p.lat,p.lon],{radius:p.mine?11:8,color:"#fff",weight:2,fillColor:color,fillOpacity:1}).bindTooltip(`${j+1}. ${p.name}${p.mine?" (방금 신청)":""}`).addTo(dLayer));
+    let info="경로 계산 중…";
+    const div=document.createElement("div"); div.className="car";
+    div.innerHTML=`<div class="t"><span class="pill" style="background:${color}">${i+1}호차</span>${car[0].dest} · ${car.length}명</div><div class="m">${info}</div>`;
+    box.appendChild(div);
+    try{
+      const rt=await osrm([...car,dest]); const min=Math.round(rt.sec/60); totalMin+=min;
+      const line=L.polyline(rt.coords,{color,weight:6,opacity:.85}).addTo(dLayer);
+      div.querySelector(".m").innerHTML=`태우는 순서: ${car.map((p,j)=>`${j+1}.${p.name}`).join(" → ")}<br>🚐 약 <b>${min}분</b> · ${(rt.m/1000).toFixed(1)}km`;
+      div.onclick=()=>{document.querySelectorAll(".car").forEach(c=>c.classList.remove("on"));div.classList.add("on");dMap.fitBounds(line.getBounds(),{padding:[40,40]})};
+    }catch(e){div.querySelector(".m").textContent="경로 서버 응답 없음 (직선 표시)";L.polyline([...car,dest].map(p=>[p.lat,p.lon]),{color,dashArray:"6 6"}).addTo(dLayer)}
+  }
+  document.getElementById("d-sum").innerHTML=`<div>신청<b>${people}명</b></div><div>필요한 차<b>${cars.length}대</b></div>`;
+  if(!cars.length) box.innerHTML="<p>이 시간대 신청이 없어요.</p>";
+}
+
+// ---------------- ③ 구청 ----------------
+let gMap,gInit=false,gLayer;
+function initGov(){
+  REQ=load();
+  if(!gInit){
+    gMap=L.map("g-map").setView([35.127,129.041],15);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(gMap);
+    gLayer=L.layerGroup().addTo(gMap); gInit=true;
+  }
+  setTimeout(()=>gMap.invalidateSize(),50);
+  gLayer.clearLayers();
+  L.heatLayer(REQ.map(r=>[r.lat,r.lon,1]),{radius:38,blur:28,maxZoom:17,minOpacity:.35}).addTo(gLayer);
+  Object.entries(DEST).forEach(([k,v])=>L.marker([v.lat,v.lon],{icon:L.divIcon({html:`<div style="font-size:24px">${v.ico}</div>`,className:""})}).bindTooltip(k,{permanent:true,direction:"top",offset:[0,-12]}).addTo(gLayer));
+  // 100m 격자로 묶어 TOP5
+  const cell={}; REQ.forEach(r=>{const k=(Math.round(r.lat/0.0009))+"_"+(Math.round(r.lon/0.0011));(cell[k]=cell[k]||[]).push(r)});
+  const top=Object.values(cell).sort((a,b)=>b.length-a.length).slice(0,5);
+  top.forEach((c,i)=>{const la=c.reduce((s,p)=>s+p.lat,0)/c.length,lo=c.reduce((s,p)=>s+p.lon,0)/c.length;
+    L.marker([la,lo],{icon:L.divIcon({html:`<div style="background:#b3261e;color:#fff;border-radius:99px;width:28px;height:28px;display:grid;place-items:center;font-weight:900;border:2px solid #fff">${i+1}</div>`,className:""})}).addTo(gLayer)});
+  document.getElementById("g-top").innerHTML="<tr><th>순위</th><th>골목</th><th>주간 신청</th></tr>"+top.map((c,i)=>`<tr><td>${i+1}</td><td>${c[0].area}</td><td><b>${c.length}건</b></td></tr>`).join("");
+  const dc={}; REQ.forEach(r=>dc[r.dest]=(dc[r.dest]||0)+1);
+  document.getElementById("g-dest").innerHTML=Object.entries(dc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${DEST[k].ico} ${k}</td><td><b>${v}건</b></td></tr>`).join("");
+  const am=REQ.filter(r=>r.slot==="오전").length;
+  document.getElementById("g-stat").innerHTML=`<div>이번 주 신청<b>${REQ.length}건</b></div><div>오전 신청 비율<b>${Math.round(am/REQ.length*100)}%</b></div>`;
+}
+</script>
+</body>
+</html>
