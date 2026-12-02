@@ -143,7 +143,7 @@ export default function UserApp({ onLogout }) {
     if (step === 'kind') say(['k_market', 'k_mart'], '어디로 가실까요? 전통시장인가요, 마트인가요?')
     if (step === 'place') say(...placeSay)
     if (step === 'slot') say(['slotQ'], '오전에 가실까요, 오후에 가실까요?')
-    if (step === 'thanks') say(['thanks'], thanksText) // TaemongTS 녹음(public/voice/thanks.mp3), 소리를 켠 뒤에만
+    if (step === 'thanks') say(['thanks'], thanksText) // 녹음 파일이 있으면 그것으로, 없으면 브라우저 음성. 소리를 켠 뒤에만
   }, [step])
 
   const draft = { date: days[di], place: places[pi] && places[pi].id, slot }

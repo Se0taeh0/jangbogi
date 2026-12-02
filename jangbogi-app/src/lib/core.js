@@ -61,7 +61,7 @@ export const store = {
   del: (k) => localStorage.removeItem(K + k),
 }
 
-// ---- 음성. 1순위: 미리 녹음한 TaemongTS 목소리(public/voice/*.mp3), 없으면 브라우저 TTS(Web Speech API)
+// ---- 음성. 1순위: 미리 녹음한 음성(public/voice/*.mp3, 공개 저장소에는 미포함), 없으면 브라우저 TTS(Web Speech API)
 // 크롬은 첫 터치 전 재생을 막으므로 "시작" 버튼 이후에만 호출
 const VOICE = new Set(voiceList)
 let voiceOn = false

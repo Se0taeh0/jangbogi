@@ -4,11 +4,24 @@
 
 **마을버스도 안 올라가는 산동네 어르신을, 동 행정복지센터가 이웃과 한 차에 태워 시장까지 모셔 갑니다.**
 
-ICT INNOHACK 2026 · 트랙 1 「지역과 사람 연결」 · 팀 HS4 · 시연용 MVP
+🏆 **ICT INNOHACK 2026 대상 (Grand Prize, 22팀 중 1위)**
+
+트랙 1 「지역과 사람 연결」 · 팀 HS4 · 부산 · 2026.11.27–28
+
+**[▶ 라이브 데모](https://jangbogi-app.vercel.app)** · [어르신 화면](https://jangbogi-app.vercel.app/?as=user) · [담당자 화면](https://jangbogi-app.vercel.app/?as=admin)
 
 `React PWA` · `OR-Tools 배차` · `카카오맵` · `웹 푸시` · `음성 안내`
 
 </div>
+
+<p align="center">
+  <img src="docs/screenshots/user_2_home.jpg" width="19%">
+  <img src="docs/screenshots/user_3_date.jpg" width="19%">
+  <img src="docs/screenshots/user_4_market.jpg" width="19%">
+  <img src="docs/screenshots/user_5_confirm.jpg" width="19%">
+  <img src="docs/screenshots/user_6_ticket.jpg" width="19%">
+</p>
+<p align="center"><sub>어르신 앱: 장보기 → 날짜 → 시장 → 확인 → 장보기 표(차가 서는 곳·모시러 가는 시각)</sub></p>
 
 ---
 
@@ -30,7 +43,7 @@ ICT INNOHACK 2026 · 트랙 1 「지역과 사람 연결」 · 팀 HS4 · 시연
 **👵 어르신 앱**
 시작 → 장보기 → **날짜** → **시장·마트** → **장소** → **오전·오후** → 확인 → 🎫 장보기 표
 
-- 화면마다 **목소리로 읽어 줌** (미리 녹음한 음성, 없으면 브라우저 음성)
+- 화면마다 **목소리로 읽어 줌** (브라우저 음성 합성. 시연 때 쓴 녹음 음성은 공개 저장소에서 뺐어요)
 - 큰 글씨, 한 화면에 질문 하나, 언제든 🔊 다시 듣기 · 📞 전화
 - 신청이 끝나면 **차가 서는 곳 지도 · 모시러 가는 시각 · 몇 호차**를 보여 줌
 
@@ -41,6 +54,12 @@ ICT INNOHACK 2026 · 트랙 1 「지역과 사람 연결」 · 팀 HS4 · 시연
 | 🗺️ 배차 | 동 행정복지센터 | 신청을 차별로 묶고, 호차별 색·순서·경로를 지도에 표시 |
 | 🚐 운행 시뮬레이션 | 동 행정복지센터 | 실제 약 4시간을 **50초**로 재생 (모시러 감 → 장보기 → 모셔다 드림) |
 | 📊 수요 지도 | 구청 | 신청이 몰린 골목 TOP 5, 장소별 신청 수 |
+
+<p align="center">
+  <img src="docs/screenshots/admin_dispatch.jpg" width="49%">
+  <img src="docs/screenshots/admin_demand.jpg" width="49%">
+</p>
+<p align="center"><sub>왼쪽: OR-Tools 배차 결과(호차별 색·순서·경로) · 오른쪽: 구청용 수요 지도</sub></p>
 
 신청하면 담당자 화면에 바로 떠요. 시연에서는 담당자 화면에서 **🔔 전날 알림**을 보내면 어르신 폰에 도착해요.
 
@@ -66,11 +85,11 @@ npm run dev
 
 ## 📂 폴더 안내
 
-| 폴더 | 무엇 | 상태 |
-| --- | --- | --- |
-| [`jangbogi-app/`](jangbogi-app) | **최종 제출물.** 장보기 합승 React PWA | ✅ 메인 |
-| [`jangbogi-mvp/`](jangbogi-mvp) | 같은 아이디어의 첫 시안 (HTML 한 장) | 🗂️ 참고용 |
-| [`sanbok-mvp/`](sanbok-mvp) | 산복도로 승강기 멈춤 알림 (다른 후보 아이디어) | 🗂️ 참고용 |
+| 폴더 | 무엇 |
+| --- | --- |
+| [`jangbogi-app/`](jangbogi-app) | **최종 제출물.** 장보기 합승 React PWA |
+| [`jangbogi-app/tools/`](jangbogi-app/tools) | OR-Tools 배차·시연 데이터 생성 스크립트 (Python) |
+| [`docs/screenshots/`](docs/screenshots) | README용 화면 캡처 |
 
 ---
 
