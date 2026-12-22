@@ -1,4 +1,4 @@
-"""Precompute demo data for 같이 장보러 가요 (HS4).
+"""Precompute demo data for To Market Together (같이 장보러 가요, HS4).
 Outputs JSON with depot, places, 18 residents (real coordinates on 동구 산복도로),
 boarding points (nearest drivable road via OSRM), OR-Tools VRP result for 17 & 18 people,
 and road geometry for go / return legs.

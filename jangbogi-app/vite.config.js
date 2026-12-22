@@ -12,9 +12,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: false,
       manifest: {
-        name: '같이 장보러 가요',
-        short_name: '같이 장보기',
-        description: '산동네 어르신 장보기 합승',
+        name: 'To Market Together · 같이 장보러 가요',
+        short_name: 'To Market Together',
+        description: '부산 고지대 어르신을 집 앞에서 모시고 이웃과 함께 시장에 다녀오는 장보기 동행 서비스',
         lang: 'ko',
         start_url: '/',
         display: 'standalone',

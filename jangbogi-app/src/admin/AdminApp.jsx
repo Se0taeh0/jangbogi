@@ -222,13 +222,13 @@ export default function AdminApp({ onLogout }) {
   useEffect(() => onMessage((m) => { if (m.to === 'admin' && m.type === 'apply') apply(m) }), [])
   async function remind() {
     const b = { date: demo.demo.date, slot: demo.demo.slot, place: demo.demo.place }
-    const r = await send('user', { type: 'reminder', title: '[같이 장보러 가요] 장보기 안내', body: reminderText(b), url: '/?view=ticket' })
+    const r = await send('user', { type: 'reminder', title: '[To Market Together] 장보기 안내', body: reminderText(b), url: '/?view=ticket' })
     setSent(r && r.ok ? '보냈어요 ✓' : `같은 브라우저 탭으로만 전달됨 (${(r && (r.reason || r.error)) || '푸시 미설정'})`)
   }
   return (
     <div className="admin">
       <header className="atop">
-        <b>같이 장보러 가요 · 담당자</b>
+        <b>To Market Together · 같이 장보러 가요 · 담당자</b>
         <nav>
           {[['dispatch', '🗺️ 배차'], ['sim', '🚐 운행 시뮬레이션'], ['demand', '📊 수요 지도']].map(([k, l]) => (
             <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>

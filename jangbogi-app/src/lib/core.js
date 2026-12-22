@@ -50,7 +50,7 @@ export function reminderText(b, uid = LIVE) {
 }
 
 // 운행이 끝났을 때 사용자 폰으로 보내는 감사 알림 (누르면 감사 편지 화면 /?view=thanks)
-export const THANKS = { type: 'thanks', title: '[같이 장보러 가요] 잘 다녀오셨어요', body: '오늘도 이용해 주셔서 감사합니다. 눌러서 편지를 열어 보세요.', url: '/?view=thanks' }
+export const THANKS = { type: 'thanks', title: '[To Market Together] 잘 다녀오셨어요', body: '오늘도 이용해 주셔서 감사합니다. 눌러서 편지를 열어 보세요.', url: '/?view=thanks' }
 export const isThanks = (m) => !!m && (m.type === 'thanks' || /[?&]view=thanks(&|$)/.test(m.url || ''))
 
 // ---- 저장 (기기별 localStorage)

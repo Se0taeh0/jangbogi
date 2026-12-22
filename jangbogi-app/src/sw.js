@@ -21,8 +21,8 @@ const markThanks = async (opened) => {
 
 self.addEventListener('push', (event) => {
   let data = {}
-  try { data = event.data ? event.data.json() : {} } catch { data = { title: '같이 장보러 가요', body: event.data && event.data.text() } }
-  const title = data.title || '같이 장보러 가요'
+  try { data = event.data ? event.data.json() : {} } catch { data = { title: 'To Market Together · 같이 장보러 가요', body: event.data && event.data.text() } }
+  const title = data.title || 'To Market Together · 같이 장보러 가요'
   const options = {
     body: data.body || '',
     tag: data.type || 'hs4',

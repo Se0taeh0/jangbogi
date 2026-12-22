@@ -1,5 +1,11 @@
 {
-  "name": "jangbogi-app",
+  "name": "to-market-together",
+  "description": "To Market Together (같이 장보러 가요) — 부산 고지대 어르신을 집 앞에서 모시고 이웃과 함께 시장에 다녀오는 장보기 동행 서비스",
+  "homepage": "https://jangbogi-app.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Se0taeh0/To_Market_Together.git"
+  },
   "private": true,
   "version": "0.1.0",
   "type": "module",

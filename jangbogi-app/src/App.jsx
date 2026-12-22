@@ -36,8 +36,8 @@ export default function App() {
   return (
     <div className="login">
       <div className="hero">🛒👵🚐</div>
-      <h1>같이 장보러 가요</h1>
-      <p className="muted">시연 계정으로 들어가기</p>
+      <h1>To Market Together</h1>
+      <p className="muted">같이 장보러 가요 · 시연 계정으로 들어가기</p>
       {Object.entries(ACCOUNTS).map(([k, label]) => (
         <button key={k} className="btn huge" onClick={() => { store.set('role', k); setRole(k) }}>{k === 'user' ? '📱' : '💻'} {label}</button>
       ))}

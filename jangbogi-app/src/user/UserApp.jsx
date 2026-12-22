@@ -192,7 +192,7 @@ export default function UserApp({ onLogout }) {
           <div className="shade strong" />
           <Credit k="hillside" />
           <div className="cover-text">
-            <p className="kicker">동구 산복도로 · 같이 장보러 가요</p>
+            <p className="kicker">동구 산복도로 · To Market Together · 같이 장보러 가요</p>
             <h1>{first} 어르신,<br />오늘도 반가워요</h1>
             <p>계단 걱정 없이, 이웃이랑 같이<br />시장 구경 가요.</p>
             <button className="pill big" onClick={() => { enableVoice(); goto('home') }}>시작하기</button>
