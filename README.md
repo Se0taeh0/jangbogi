@@ -45,7 +45,7 @@
 **👵 어르신 앱**
 시작 → 장보기 → **날짜** → **시장·마트** → **장소** → **오전·오후** → 확인 → 🎫 장보기 표
 
-- 화면마다 **목소리로 읽어 줌** (브라우저 음성 합성. 시연 때 쓴 녹음 음성은 공개 저장소에서 뺐어요)
+- 화면마다 **목소리로 읽어 줌** (미리 녹음한 음성, 없으면 브라우저 음성)
 - 큰 글씨, 한 화면에 질문 하나, 언제든 🔊 다시 듣기 · 📞 전화
 - 신청이 끝나면 **차가 서는 곳 지도 · 모시러 가는 시각 · 몇 호차**를 보여 줌
 
@@ -159,7 +159,7 @@ npm run dev
 
 **Senior app**: Start → Shopping → **Date** → **Market** → **Pickup place** → **Morning/Afternoon** → Confirm → 🎫 Ride ticket
 
-- Every screen is **read aloud** (browser speech synthesis; the recorded voice used in the live demo was removed from this public repo).
+- Every screen is **read aloud** (pre-recorded voice, falling back to browser speech synthesis when unavailable).
 - Large text, one question per screen, 🔊 replay and 📞 call buttons at any time.
 - After booking, it shows a **map of the pickup point, the pickup time and the van number**.
 
